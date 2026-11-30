@@ -23,7 +23,6 @@ ring-io = ["rind-aws-lc-rs/ring-io"]
 ring-sig-verify = ["rind-aws-lc-rs/ring-sig-verify"]
 test_logging = ["rind-aws-lc-rs/test_logging"]
 unstable = ["rind-aws-lc-rs/unstable"]
-wipe = ["rind-aws-lc-rs/wipe"]
 
 [dependencies]
 rind-aws-lc-rs = { version = "1", default-features = false }

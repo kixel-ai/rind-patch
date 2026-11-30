@@ -46,15 +46,12 @@ Check that `cargo tree -i aws-lc-rs` prints only `aws-lc-rs v1.999.0` from
 this repository and `cargo tree -i aws-lc-sys` finds no package. An exact or
 bounded requirement can keep crates.io's aws-lc-rs, as can an old lockfile.
 The `aws-lc-sys` feature is accepted but links no C library; `fips` is
-refused. The adapter's own `wipe` feature is forwarded too.
+refused. The adapter wipes keys and its own secret copies on drop without a
+feature flag.
 
-Call `aws_lc_rs::cpu::check()` at startup to refuse an unsupported CPU.
 [rind-aws-lc-rs's README](https://github.com/moq-dev/rind/blob/main/rind-aws-lc-rs/README.md)
-lists its API gaps. s2n-quic-crypto and jsonwebtoken's `aws_lc_rs` feature
-build on the shim. rustls's `aws_lc_rs`, rustls-webpki's `aws-lc-rs`, and
-rcgen's `aws_lc_rs` features do not: they name ML-DSA, and rustls also names
-ML-KEM-1024, which rind lacks. Use their ring features with the ring patch,
-or rind's dedicated adapters.
+lists its API gaps and behavior differences. s2n-quic-crypto and
+jsonwebtoken's `aws_lc_rs` feature build on the shim.
 
 ## License
 
