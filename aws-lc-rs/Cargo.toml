@@ -25,4 +25,5 @@ test_logging = ["rind-aws-lc-rs/test_logging"]
 unstable = ["rind-aws-lc-rs/unstable"]
 
 [dependencies]
-rind-aws-lc-rs = { version = "1", default-features = false }
+# 1.0.3 is the first release that wipes secrets without a feature flag.
+rind-aws-lc-rs = { version = "1.0.3", default-features = false }

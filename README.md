@@ -45,13 +45,17 @@ The shim's version, 1.999.0, satisfies compatible aws-lc-rs 1.x requirements.
 Check that `cargo tree -i aws-lc-rs` prints only `aws-lc-rs v1.999.0` from
 this repository and `cargo tree -i aws-lc-sys` finds no package. An exact or
 bounded requirement can keep crates.io's aws-lc-rs, as can an old lockfile.
-The `aws-lc-sys` feature is accepted but links no C library; `fips` is
-refused. The adapter wipes keys and its own secret copies on drop without a
-feature flag.
+The `aws-lc-sys` feature is accepted but links no C library. Crates requiring
+AWS-LC's C library or headers are unsupported. `fips` is refused. The adapter
+wipes keys and its own secret copies on drop without a feature flag.
 
 [rind-aws-lc-rs's README](https://github.com/moq-dev/rind/blob/main/rind-aws-lc-rs/README.md)
 lists its API gaps and behavior differences. s2n-quic-crypto and
-jsonwebtoken's `aws_lc_rs` feature build on the shim.
+jsonwebtoken's `aws_lc_rs` feature were tested with the shim in the
+[consumer fixture](https://github.com/kixel-ai/rind/pull/497).
+For rustls 0.23, disable its default features and use its ring provider with
+the ring patch: its default AWS-LC configuration needs `tls_prf`, which the
+adapter omits.
 
 ## License
 
