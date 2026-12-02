@@ -13,7 +13,8 @@ description = "rind-ring under ring's name, for a binary's [patch.crates-io]"
 # Cargo resolves features for every target, so even quinn-proto's wasm-only
 # `wasm32_unknown_unknown_js` must exist. `alloc` and `std` reach rind-ring,
 # which gates RSA and the errors' `std::error::Error` impls on them as ring
-# does; the rest change nothing.
+# does. `wasm32_unknown_unknown_js` enables the browser RNG through rind-ring.
+# The remaining features change nothing.
 [features]
 default = ["alloc", "dev_urandom_fallback"]
 alloc = ["rind-ring/alloc"]
@@ -25,9 +26,9 @@ std = ["alloc", "rind-ring/std"]
 test_logging = []
 unstable-testing-arm-no-hw = []
 unstable-testing-arm-no-neon = []
-wasm32_unknown_unknown_js = []
+wasm32_unknown_unknown_js = ["rind-ring/wasm32_unknown_unknown_js"]
 
 [dependencies]
-# The version fails to resolve once rind-ring moves past ring 0.17, so this
-# shim follows it.
-rind-ring = { version = "0.17", default-features = false }
+# 0.17.4 is the first release that supplies the browser RNG feature.
+# The shim tracks ring 0.17 by staying within this minor version.
+rind-ring = { version = "0.17.4", default-features = false }
