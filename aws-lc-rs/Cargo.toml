@@ -8,7 +8,6 @@ repository.workspace = true
 license.workspace = true
 description = "rind-aws-lc-rs under aws-lc-rs's name, for a binary's [patch.crates-io]"
 
-# Forward aws-lc-rs's features, except fips: rind is not FIPS validated.
 [features]
 default = ["aws-lc-sys", "alloc", "ring-io", "ring-sig-verify"]
 alloc = ["rind-aws-lc-rs/alloc"]
@@ -16,6 +15,8 @@ asan = ["rind-aws-lc-rs/asan"]
 aws-lc-sys = ["rind-aws-lc-rs/aws-lc-sys"]
 bindgen = ["rind-aws-lc-rs/bindgen"]
 dev-tests-only = ["rind-aws-lc-rs/dev-tests-only"]
+# Let downstream crates forward fips. Enabling it is rejected in lib.rs.
+fips = []
 legacy-des = ["rind-aws-lc-rs/legacy-des"]
 non-fips = ["rind-aws-lc-rs/non-fips"]
 prebuilt-nasm = ["rind-aws-lc-rs/prebuilt-nasm"]

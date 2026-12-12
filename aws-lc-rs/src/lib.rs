@@ -2,4 +2,7 @@
 //! so one `[patch.crates-io]` line moves a binary's aws-lc-rs 1.x tree to rind.
 //! rind-aws-lc-rs's README lists the items it leaves out.
 
+#[cfg(feature = "fips")]
+compile_error!("rind-aws-lc-rs does not support FIPS");
+
 pub use rind_aws_lc_rs::*;

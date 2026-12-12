@@ -37,5 +37,5 @@ jobs:
 
       # Builds each shim against the rind adapter published on crates.io, as a
       # binary patching from this repository does.
-      - name: Lint
-        run: cargo clippy --workspace --all-features -- --deny warnings
+      - name: Check shims
+        run: sh .github/check-shims.sh
