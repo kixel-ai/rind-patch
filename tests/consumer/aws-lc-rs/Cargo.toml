@@ -1,0 +1,23 @@
+[package]
+name = "aws-lc-rs-consumer"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Its own workspace, so a downstream `[patch.crates-io]` never resolves it.
+[workspace]
+
+[dependencies]
+aws-lc-rs = "1"
+bytes = "1"
+hyper-rustls = { version = "0.27", default-features = false, features = ["aws-lc-rs", "http1", "tls12"] }
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
+quinn-proto = { version = "0.11", default-features = false, features = ["rustls-aws-lc-rs"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+serde_json = "1"
+
+# Only this shim, as a binary moving aws-lc-rs alone does.
+[patch.crates-io]
+aws-lc-rs = { path = "../../../aws-lc-rs" }

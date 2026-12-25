@@ -31,11 +31,9 @@ jobs:
         with:
           toolchain: stable
           components: clippy, rustfmt
-
-      - name: Format
-        run: cargo fmt --all --check
+          targets: x86_64-unknown-none, wasm32-unknown-unknown, wasm32-wasip2
 
       # Builds each shim against the rind adapter published on crates.io, as a
       # binary patching from this repository does.
-      - name: Lint
-        run: cargo clippy --workspace --all-features -- --deny warnings
+      - name: Check
+        run: sh/check.sh
