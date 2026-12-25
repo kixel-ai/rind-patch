@@ -33,10 +33,6 @@ Implementation steps:
    - Add `targets: x86_64-unknown-none, wasm32-unknown-unknown, wasm32-wasip2` to `dtolnay/rust-toolchain` in `.github/workflows/build.yml`.
    - Have both `just ci` and `.github/workflows/build.yml` call the same check script so local pre-push and `main` CI never drift.
 
-## Required
-
-- [Fix no_std, MSRV, adapter pins, feature guards, and repo URLs](/quest/m0/shim-correctness.md) - `no_std` target checks, `dev-tests-only` release guard, and `rustls` TLS 1.2 resolution require `#![no_std]`, `aws-lc-rs/build.rs`, and `rind-aws-lc-rs >= 1.0.4`
-
 ## Related
 
 - [Add scheduled upstream feature and version drift check](/quest/m1/upstream-drift-monitor.md) - pairs with this CI to catch new upstream features and minor releases

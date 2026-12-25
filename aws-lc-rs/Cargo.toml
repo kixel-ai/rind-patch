@@ -3,6 +3,7 @@ name = "aws-lc-rs"
 # Above crates.io's 1.x releases, so compatible requirements select the patch.
 version = "1.999.0"
 edition.workspace = true
+rust-version.workspace = true
 publish.workspace = true
 repository.workspace = true
 license.workspace = true
@@ -19,11 +20,11 @@ dev-tests-only = ["rind-aws-lc-rs/dev-tests-only"]
 legacy-des = ["rind-aws-lc-rs/legacy-des"]
 non-fips = ["rind-aws-lc-rs/non-fips"]
 prebuilt-nasm = ["rind-aws-lc-rs/prebuilt-nasm"]
-ring-io = ["rind-aws-lc-rs/ring-io"]
+ring-io = ["alloc", "rind-aws-lc-rs/ring-io"]
 ring-sig-verify = ["rind-aws-lc-rs/ring-sig-verify"]
 test_logging = ["rind-aws-lc-rs/test_logging"]
 unstable = ["rind-aws-lc-rs/unstable"]
 
 [dependencies]
-# 1.0.3 is the first release that wipes secrets without a feature flag.
-rind-aws-lc-rs = { version = "1.0.3", default-features = false }
+# 1.0.4 is the first release with `tls_prf`, which rustls 0.23 needs for TLS 1.2.
+rind-aws-lc-rs = { version = "1.0.4", default-features = false }
