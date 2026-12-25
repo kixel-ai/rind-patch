@@ -33,10 +33,6 @@ Implementation steps:
    - Add `targets: x86_64-unknown-none, wasm32-unknown-unknown, wasm32-wasip2` to `dtolnay/rust-toolchain` in `.github/workflows/build.yml`.
    - Have both `just ci` and `.github/workflows/build.yml` call the same check script so local pre-push and `main` CI never drift.
 
-## Required
-
-- [Fix no_std, MSRV, adapter pins, feature guards, and repo URLs](/quest/m0/shim-correctness.md) - `no_std` target checks, `dev-tests-only` release guard, and `rustls` TLS 1.2 resolution require `#![no_std]`, `aws-lc-rs/build.rs`, and `rind-aws-lc-rs >= 1.0.4`
-
 ## Related
 
 - [Bump aws-lc-rs shim pin once rind-aws-lc-rs ships 1.20 parity](/quest/m1/bump-rind-aws-lc-rs-1-20.md) - extends `tests/consumer/` with `1.20.0` API smoke tests
