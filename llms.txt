@@ -14,10 +14,10 @@ Then update the lockfile, naming only the crates it has, and verify, since Cargo
 
 ```sh
 cargo update -p ring -p aws-lc-rs
-cargo tree --target all -e normal,build -i ring             # only v0.17.999, or absent
-cargo tree --target all -e normal,build -i aws-lc-rs        # only v1.999.0, or absent
-cargo tree --target all -e normal,build -i aws-lc-sys       # absent
-cargo tree --target all -e normal,build -i aws-lc-fips-sys  # absent
+cargo tree --workspace --target all -e normal,build -i ring             # only v0.17.999, or absent
+cargo tree --workspace --target all -e normal,build -i aws-lc-rs        # only v1.999.0, or absent
+cargo tree --workspace --target all -e normal,build -i aws-lc-sys       # absent
+cargo tree --workspace --target all -e normal,build -i aws-lc-fips-sys  # absent
 ```
 
 Absent means `did not match any packages` (exit code 101) or `nothing to print`.

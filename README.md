@@ -45,10 +45,10 @@ users. [rind's guides](https://rind.kixel.me/from.md) cover the other routes.
 3. Check what resolved, since Cargo **only warns** when a patch goes unused:
 
    ```sh
-   cargo tree --target all -e normal,build -i ring
-   cargo tree --target all -e normal,build -i aws-lc-rs
-   cargo tree --target all -e normal,build -i aws-lc-sys
-   cargo tree --target all -e normal,build -i aws-lc-fips-sys
+   cargo tree --workspace --target all -e normal,build -i ring
+   cargo tree --workspace --target all -e normal,build -i aws-lc-rs
+   cargo tree --workspace --target all -e normal,build -i aws-lc-sys
+   cargo tree --workspace --target all -e normal,build -i aws-lc-fips-sys
    ```
 
    | Crate | Expected |

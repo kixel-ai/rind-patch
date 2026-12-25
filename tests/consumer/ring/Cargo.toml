@@ -1,0 +1,20 @@
+[package]
+name = "ring-consumer"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Its own workspace, so a downstream `[patch.crates-io]` never resolves it.
+[workspace]
+
+[dependencies]
+bytes = "1"
+hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "ring", "tls12"] }
+quinn-proto = { version = "0.11", default-features = false, features = ["rustls-ring"] }
+rcgen = { version = "0.14", default-features = false, features = ["crypto", "ring"] }
+ring = { version = "0.17", features = ["std"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+# Only this shim, as a binary moving ring alone does.
+[patch.crates-io]
+ring = { path = "../../../ring" }

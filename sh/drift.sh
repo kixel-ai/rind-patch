@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compare the shims with the latest releases on crates.io, and fail on an
 # upstream feature no shim mirrors or a minor release nobody has reviewed.
-# Reads the network, so it runs weekly from .github/workflows/drift.yml rather
+# Upstream can fail it with no change here, so it runs weekly from .github/workflows/drift.yml rather
 # than in `just ci`.
 set -euo pipefail
 

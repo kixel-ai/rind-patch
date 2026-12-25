@@ -6,12 +6,10 @@
 default:
 	just --list
 
-# Run what CI runs: formatting, then lints of every shim against the rind adapter published on crates.io, then the examples.
+# Run what CI runs: lints, feature and target checks, and real consumers of each shim.
 ci:
-	cargo fmt --all --check
-	cargo clippy --workspace --all-features -- --deny warnings
-	sh/check-examples.sh
+	sh/check.sh
 
-# Compare the shims' features and versions with the latest crates.io releases. Needs the network, so `ci` leaves it out.
+# Compare the shims' features and versions with the latest crates.io releases. Upstream can fail it with no change here, so `ci` leaves it out.
 drift:
 	sh/drift.sh
