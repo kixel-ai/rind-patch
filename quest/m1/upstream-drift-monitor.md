@@ -27,5 +27,4 @@ Implementation steps:
 
 ## Related
 
-- [Add no_std, wasm32, and downstream consumer matrix checks to CI](/quest/m0/consumer-ci-and-target-checks.md) - complements push-time CI with scheduled upstream drift detection
 - [Bump aws-lc-rs shim pin once rind-aws-lc-rs ships 1.20 parity](/quest/m1/bump-rind-aws-lc-rs-1-20.md) - bumps the tracked `aws-lc-rs` minor to `1.20`

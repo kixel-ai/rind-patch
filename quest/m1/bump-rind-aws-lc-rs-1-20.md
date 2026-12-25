@@ -19,6 +19,5 @@ Non-goals: implementing `aws-lc-rs 1.20.0` APIs inside `rind-patch` (all adapter
 
 ## Related
 
-- [Add no_std, wasm32, and downstream consumer matrix checks to CI](/quest/m0/consumer-ci-and-target-checks.md) - owns `tests/consumer/aws-lc-rs/`
 - [Rewrite README as a 5-minute swap guide with compatibility matrix, examples, and llms.txt](/quest/m1/swap-guide-examples-and-llms-txt.md) - owns the `README.md` compatibility matrix
 - [Add scheduled upstream feature and version drift check](/quest/m1/upstream-drift-monitor.md) - owns `TRACKED_AWS_LC_RS_MINOR`
