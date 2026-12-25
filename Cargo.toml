@@ -6,7 +6,9 @@ resolver = "3"
 
 [workspace.package]
 edition = "2024"
+# The minimum of rind 0.5, which both adapters build on.
+rust-version = "1.90"
 # crates.io has each member's name, so none is published.
 publish = false
-repository = "https://github.com/moq-dev/rind-patch"
+repository = "https://github.com/kixel-ai/rind-patch"
 license = "Apache-2.0 OR ISC OR MIT-0"
