@@ -9,24 +9,26 @@ Non-goals: enabling CI on pull requests (repo policy runs `just ci` locally via 
 ## Plan
 
 Decided 2026-12-25 (`quest-plan`):
-- ✅ Put the consumer verification fixture in an excluded `[workspace]` under `tests/consumer/` patching `../../ring` and `../../aws-lc-rs` by local path so CI tests the checked-out revision without polluting the root workspace that downstream binaries patch from (rejected: adding consumer crates as root dev-dependencies, which would pollute `Cargo.toml` for `[patch.crates-io]` users).
+- ✅ Split the consumer fixtures into two separate excluded `[workspace]` packages (`tests/consumer/ring/` and `tests/consumer/aws-lc-rs/`), each patching only its own local shim (`../../../ring` or `../../../aws-lc-rs`), so mutually-exclusive backend `cfg`s (`rcgen`'s `ring` path, which is skipped when `aws_lc_rs` is enabled, and `quinn-proto`'s `aws-lc-rs` path, which is skipped when `ring` is enabled) are both genuinely compiled and executed, and single-shim patching is verified end to end (rejected: a single combined fixture enabling both backends at once; adding consumer crates to the root workspace).
 - ✅ Keep `.github/workflows/build.yml` read-only (`permissions: contents: read`) and triggered only on `push` to `main`, matching repo policy.
 
 Implementation steps:
 
-1. **Create excluded consumer fixture (`tests/consumer/`)**:
-   - Add `tests/consumer/Cargo.toml` with its own `[workspace]` and `[patch.crates-io]` pointing `ring = { path = "../../ring" }` and `aws-lc-rs = { path = "../../aws-lc-rs" }`.
-   - Depend on `rustls 0.23` (`aws_lc_rs`, `ring`, `std`, `tls12`), `quinn-proto 0.11` (`rustls-ring` and `rustls-aws-lc-rs`), `reqwest 0.13` (`rustls`), `jsonwebtoken 12` (`aws_lc_rs`), `hyper-rustls 0.27` (`aws-lc-rs`, `ring`, `tls12`), and `rcgen 0.14` (`aws_lc_rs`, `ring`).
-   - Add a minimal `tests/consumer/src/main.rs` that exercises keygen/sign/verify/AEAD/TLS-provider construction across both patched backends so code paths are compiled and executed, not merely resolved.
-   - Ignore `tests/consumer/Cargo.lock` and `tests/consumer/target/` in `.gitignore` (or keep `tests/consumer/Cargo.lock` generated fresh per run, matching `rind/sh/patch.sh`).
+1. **Create two excluded standalone consumer fixtures (`tests/consumer/ring/` and `tests/consumer/aws-lc-rs/`)**:
+   - `tests/consumer/ring/Cargo.toml`: standalone `[workspace]` with `[patch.crates-io] ring = { path = "../../../ring" }`, depending on `rustls 0.23` (`ring`, `std`, `tls12`), `quinn-proto 0.11` (`rustls-ring`), `hyper-rustls 0.27` (`ring`, `tls12`), and `rcgen 0.14` (`crypto`, `ring`).
+   - `tests/consumer/aws-lc-rs/Cargo.toml`: standalone `[workspace]` with `[patch.crates-io] aws-lc-rs = { path = "../../../aws-lc-rs" }`, depending on `rustls 0.23` (`aws_lc_rs`, `std`, `tls12`), `quinn-proto 0.11` (`rustls-aws-lc-rs`), `reqwest 0.13` (`rustls`), `jsonwebtoken 12` (`aws_lc_rs`), `hyper-rustls 0.27` (`aws-lc-rs`, `tls12`), and `rcgen 0.14` (`crypto`, `aws_lc_rs`).
+   - Add a minimal `src/main.rs` in each fixture exercising keygen, sign/verify, AEAD, and TLS/QUIC provider construction through that fixture's backend so every consumer path is compiled and executed.
+   - Ignore `tests/consumer/*/Cargo.lock` and `tests/consumer/*/target/` in `.gitignore` (generating lockfiles fresh per run, matching `rind/sh/patch.sh`).
 2. **Add unified verification script (e.g., `sh/check.sh` or `.github/check-shims.sh`) invoked by `just ci` and `.github/workflows/build.yml`**:
    - Format & lint both shims (`cargo fmt --all --check`, `cargo clippy` on `ring --all-features` and `aws-lc-rs` with all non-`fips` features, `-- --deny warnings`).
    - Feature-edge and negative checks: `cargo check --workspace --no-default-features`; verify `cargo check -p aws-lc-rs --release --features dev-tests-only` fails; if `fips` is declared (from [PR #9](https://github.com/kixel-ai/rind-patch/pull/9)), verify `cargo check -p aws-lc-rs --features fips` fails with the expected compile error.
    - Target matrix checks:
-     - `no_std`: `cargo check --workspace --no-default-features --target x86_64-unknown-none`
+     - `no_std`: `RUSTFLAGS='--cfg getrandom_backend="rdrand"' cargo check --workspace --no-default-features --target x86_64-unknown-none`
      - `wasm32-unknown-unknown`: `RUSTFLAGS='--cfg getrandom_backend="wasm_js"' cargo check -p ring --features wasm32_unknown_unknown_js --target wasm32-unknown-unknown`
      - `wasm32-wasip2`: `cargo check --workspace --target wasm32-wasip2`
-   - Consumer fixture check: run `cargo metadata --manifest-path tests/consumer/Cargo.toml --format-version 1` and assert via `jq` that `ring` and `aws-lc-rs` resolve exclusively to the local path shims (`source == null`) and zero `aws-lc-sys` or `aws-lc-fips-sys` packages exist; then run `cargo clippy` and `cargo run` on `tests/consumer`.
+   - Consumer fixture checks (run for both `tests/consumer/ring` and `tests/consumer/aws-lc-rs`):
+     - In `tests/consumer/ring`: assert via `cargo metadata --format-version 1` + `jq` that `ring` resolves exclusively to the local path shim (`source == null`) and zero `aws-lc-rs`, `aws-lc-sys`, or `aws-lc-fips-sys` packages exist; then run `cargo clippy` and `cargo run`.
+     - In `tests/consumer/aws-lc-rs`: assert via `cargo metadata --format-version 1` + `jq` that `aws-lc-rs` resolves exclusively to the local path shim (`source == null`) and zero `ring`, `aws-lc-sys`, or `aws-lc-fips-sys` packages exist; then run `cargo clippy` and `cargo run`.
 3. **Update `.github/workflows/build.yml` and `justfile`**:
    - Add `targets: x86_64-unknown-none, wasm32-unknown-unknown, wasm32-wasip2` to `dtolnay/rust-toolchain` in `.github/workflows/build.yml`.
    - Have both `just ci` and `.github/workflows/build.yml` call the same check script so local pre-push and `main` CI never drift.
