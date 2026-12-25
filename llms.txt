@@ -25,7 +25,7 @@ Absent means `did not match any packages` (exit code 101) or `nothing to print`.
 Pitfalls:
 
 - Rust 1.90 or newer is required.
-- `fips` is unsupported: enabling it anywhere brings back crates.io's aws-lc-rs and `aws-lc-fips-sys`.
+- `fips` is unsupported: enabling it anywhere is a compile error.
 - Exact or bounded requirements such as `=0.17.14`, and ring 0.16, bypass the patch.
 - `wasm32-unknown-unknown` needs ring's `wasm32_unknown_unknown_js` feature or `getrandom = { version = "0.4", features = ["wasm_js"] }`.
 - cargo-deny needs `allow-git = ["https://github.com/kixel-ai/rind-patch"]` and the licenses Apache-2.0, BSD-3-Clause, ISC, MIT, and Unicode-3.0.

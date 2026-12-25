@@ -4,4 +4,7 @@
 
 #![no_std]
 
+#[cfg(feature = "fips")]
+compile_error!("rind-aws-lc-rs does not support FIPS");
+
 pub use rind_aws_lc_rs::*;

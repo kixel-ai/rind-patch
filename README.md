@@ -125,11 +125,9 @@ build. Their READMEs list the gaps and behavior differences:
   workspace root and that you ran `cargo update`. Otherwise a requirement excludes
   the shim, such as `=0.17.14` or `<1.20`: `cargo tree -i` names the crate to
   upgrade. ring 0.16 and older cannot be patched.
-- **`aws-lc-fips-sys` appears.** Something enables `fips`, such as rustls's `fips`
-  feature. rind is not FIPS validated and the shim has no such feature, so Cargo
-  falls back to crates.io's aws-lc-rs with only a warning. Turn `fips` off, or
-  keep AWS-LC if you need validation.
-  [#9](https://github.com/kixel-ai/rind-patch/pull/9) makes this a compile error.
+- **`rind-aws-lc-rs does not support FIPS`.** Something enables `fips`, such as
+  rustls's `fips` feature. rind is not FIPS validated, so the shim refuses to
+  build. Turn `fips` off, or keep AWS-LC if you need validation.
 - **A crate needs AWS-LC's C library or headers.** That is unsupported: the
   `aws-lc-sys` feature is accepted but links nothing.
 - **cargo-deny rejects the source or a license.** Allow this repository and the

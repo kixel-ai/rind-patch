@@ -54,9 +54,7 @@ echo "== Feature edges"
 cargo check --workspace --no-default-features
 refuses "dev-tests-only feature only allowed for dev profile builds" \
 	check -p aws-lc-rs --release --features dev-tests-only
-if grep -qx fips <<<"$features"; then
-	refuses "does not support FIPS" check -p aws-lc-rs --features fips
-fi
+refuses "does not support FIPS" check -p aws-lc-rs --features fips
 
 echo "== Targets"
 # Without an OS, getrandom needs a backend named.

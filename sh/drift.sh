@@ -56,8 +56,8 @@ jq --null-input --raw-output \
 		$metadata[0].packages | map(select(.name == $name)) | first
 		// error("the workspace has no \($name) shim");
 
-	def unmirrored($name; $refused):
-		(features - (shim($name).features | keys) - $refused)[] as $feature
+	def unmirrored($name):
+		(features - (shim($name).features | keys))[] as $feature
 		| "\($name) \(.vers) has a feature `\($feature)` that \($name)/Cargo.toml lacks: add it to [features], forwarding it if the adapter supports it";
 
 	def unreviewed($name; $adapter):
@@ -73,9 +73,8 @@ jq --null-input --raw-output \
 	| ($rind_ring | latest("rind-ring"; "")) as $rind_ring
 	| ($rind_aws | latest("rind-aws-lc-rs"; "")) as $rind_aws
 	| [
-		($ring | unmirrored("ring"; [])),
-		# The shim refuses fips: rind is not FIPS validated.
-		($aws | unmirrored("aws-lc-rs"; ["fips"])),
+		($ring | unmirrored("ring")),
+		($aws | unmirrored("aws-lc-rs")),
 		($aws | select((.vers | minor) > ($tracked | minor))
 			| "aws-lc-rs \(.vers) is out, but the shim tracks \($tracked): once rind-aws-lc-rs covers its API, bump the pin and TRACKED_AWS_LC_RS_MINOR in sh/drift.sh"),
 		($rind_ring | unreviewed("ring"; "rind-ring")),
