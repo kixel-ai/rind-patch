@@ -1,7 +1,7 @@
 # rind-patch
 
 Crates under the names of crates.io crates, re-exporting
-[rind](https://github.com/moq-dev/rind)'s adapters, so that a binary's
+[rind](https://github.com/kixel-ai/rind)'s adapters, so that a binary's
 `[patch.crates-io]` moves its whole dependency tree onto rind.
 None is published, since crates.io has each name.
 
@@ -13,7 +13,7 @@ ring in its workspace's root `Cargo.toml`, then runs `cargo update -p ring`:
 
 ```toml
 [patch.crates-io]
-ring = { git = "https://github.com/moq-dev/rind-patch" }
+ring = { git = "https://github.com/kixel-ai/rind-patch" }
 ```
 
 Every crate in the tree on ring 0.17 then builds rind-ring, including
@@ -23,7 +23,7 @@ such as for an exact requirement like `=0.17.14` or before the lockfile is
 updated, Cargo builds crates.io's ring and only warns, so check that
 `cargo tree -i ring` prints `ring v0.17.999` from this repository alone.
 
-rind-ring's [README](https://github.com/moq-dev/rind/blob/main/rind-ring/README.md)
+rind-ring's [README](https://github.com/kixel-ai/rind/blob/main/rind-ring/README.md)
 lists what it leaves out and what behaves differently from ring.
 
 rind's own CI builds and runs a fixture through this patch, with rind-ring
@@ -38,7 +38,7 @@ name. A binary patches it in its workspace's root `Cargo.toml`, then runs
 
 ```toml
 [patch.crates-io]
-aws-lc-rs = { git = "https://github.com/moq-dev/rind-patch" }
+aws-lc-rs = { git = "https://github.com/kixel-ai/rind-patch" }
 ```
 
 The shim's version, 1.999.0, satisfies compatible aws-lc-rs 1.x requirements.
@@ -49,13 +49,11 @@ The `aws-lc-sys` feature is accepted but links no C library. Crates requiring
 AWS-LC's C library or headers are unsupported. `fips` is refused. The adapter
 wipes keys and its own secret copies on drop without a feature flag.
 
-[rind-aws-lc-rs's README](https://github.com/moq-dev/rind/blob/main/rind-aws-lc-rs/README.md)
+[rind-aws-lc-rs's README](https://github.com/kixel-ai/rind/blob/main/rind-aws-lc-rs/README.md)
 lists its API gaps and behavior differences. s2n-quic-crypto and
 jsonwebtoken's `aws_lc_rs` feature were tested with the shim in the
 [consumer fixture](https://github.com/kixel-ai/rind/pull/497).
-For rustls 0.23, disable its default features and use its ring provider with
-the ring patch: its default AWS-LC configuration needs `tls_prf`, which the
-adapter omits.
+rustls 0.23's default AWS-LC provider works through the shim, TLS 1.2 included.
 
 ## License
 

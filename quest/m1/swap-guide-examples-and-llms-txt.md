@@ -28,6 +28,5 @@ Implementation steps:
 
 ## Related
 
-- [Fix no_std, MSRV, adapter pins, feature guards, and repo URLs](/quest/m0/shim-correctness.md) - fixes `moq-dev` links and shim metadata documented here
 - [Add no_std, wasm32, and downstream consumer matrix checks to CI](/quest/m0/consumer-ci-and-target-checks.md) - validates the consumer matrix and examples in CI
 - [Bump aws-lc-rs shim pin once rind-aws-lc-rs ships 1.20 parity](/quest/m1/bump-rind-aws-lc-rs-1-20.md) - updates the `1.20.0` note once upstream ships
