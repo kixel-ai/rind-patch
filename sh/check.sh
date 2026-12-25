@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Check both shims as `just ci` and .github/workflows/build.yml do: lints, feature
-# edges, no_std and wasm32 targets, then real consumers patched onto each shim.
+# edges, no_std and wasm32 targets, then real consumers patched onto each shim and
+# the examples patched onto both.
 #
 # Needs jq and the x86_64-unknown-none, wasm32-unknown-unknown, and wasm32-wasip2
 # Rust targets.
@@ -59,8 +60,7 @@ echo "== Targets"
 # Without an OS, getrandom needs a backend named.
 RUSTFLAGS='--cfg getrandom_backend="rdrand"' \
 	cargo check --workspace --no-default-features --target x86_64-unknown-none
-RUSTFLAGS='--cfg getrandom_backend="wasm_js"' \
-	cargo check -p ring --features wasm32_unknown_unknown_js --target wasm32-unknown-unknown
+cargo check -p ring --features wasm32_unknown_unknown_js --target wasm32-unknown-unknown
 cargo check --workspace --target wasm32-wasip2
 
 echo "== ring consumers"
@@ -86,3 +86,23 @@ if grep '^ring v' <<<"$tree" >&2; then
 fi
 cargo clippy --manifest-path "$manifest" -- --deny warnings
 cargo run --manifest-path "$manifest"
+
+echo "== Examples"
+# Their manifests patch in the git URLs users copy. A [patch] given by --config
+# replaces the manifest's for the same crate.
+patch=(
+	--config "patch.crates-io.ring.path=\"$PWD/ring\""
+	--config "patch.crates-io.aws-lc-rs.path=\"$PWD/aws-lc-rs\""
+)
+for example in examples/*/; do
+	(
+		# Cargo finds an example's .cargo/config.toml from the working directory.
+		cd "$example"
+		cargo generate-lockfile "${patch[@]}"
+		cargo fmt --all --check
+		metadata=$(cargo metadata "${patch[@]}" --format-version 1)
+		expect_packages $'aws-lc-rs null\nring null' "$metadata" ring aws-lc-rs aws-lc-sys aws-lc-fips-sys
+		cargo clippy "${patch[@]}" --workspace -- --deny warnings
+	)
+done
+(cd examples/binary-workspace && cargo run "${patch[@]}")

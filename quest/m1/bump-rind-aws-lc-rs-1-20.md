@@ -16,7 +16,3 @@ Non-goals: implementing `aws-lc-rs 1.20.0` APIs inside `rind-patch` (all adapter
 ## Waiting
 
 - kixel-ai/rind: [kixel-ai/rind#2870](https://github.com/kixel-ai/rind/issues/2870) — wait for `rind-aws-lc-rs` to ship `aws-lc-rs 1.20.0` API parity on crates.io (check `curl -sfL https://crates.io/api/v1/crates/rind-aws-lc-rs | jq -r .crate.max_stable_version` and verify `seal_out_of_place_append` and `EcdsaKeyPair::with_algorithm` are present).
-
-## Related
-
-- [Rewrite README as a 5-minute swap guide with compatibility matrix, examples, and llms.txt](/quest/m1/swap-guide-examples-and-llms-txt.md) - owns the `README.md` compatibility matrix

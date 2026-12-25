@@ -1,0 +1,23 @@
+[package]
+name = "wasm-browser"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[workspace]
+
+[dependencies]
+aws-lc-rs = "1"
+ring = { version = "0.17", features = ["wasm32_unknown_unknown_js"] }
+# aws-lc-rs has no feature for the browser's random source, so a tree without
+# ring's `wasm32_unknown_unknown_js` must enable getrandom's. getrandom 0.4 needs
+# no `getrandom_backend` cfg for it.
+getrandom = { version = "0.4", features = ["wasm_js"] }
+
+# For reproducible builds add `rev = "<commit>"` to both lines.
+[patch.crates-io]
+ring = { git = "https://github.com/kixel-ai/rind-patch" }
+aws-lc-rs = { git = "https://github.com/kixel-ai/rind-patch" }

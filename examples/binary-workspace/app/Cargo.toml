@@ -1,0 +1,11 @@
+[package]
+name = "app"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Ordinary crates.io dependencies: nothing here names rind.
+[dependencies]
+quinn-proto = { version = "0.11", default-features = false, features = ["rustls-ring"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "ring", "std", "tls12"] }
