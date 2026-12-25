@@ -111,8 +111,6 @@ build. Their READMEs list the gaps and behavior differences:
 - **`no_std`**: a global allocator, even without the `alloc` feature, and, on a
   target getrandom 0.4 does not support, a backend set in `RUSTFLAGS`. ring's
   `less-safe-getrandom-custom-or-rdrand` feature is accepted but does nothing.
-  The shims build for these targets once
-  [#12](https://github.com/kixel-ai/rind-patch/pull/12) lands.
 
   | Target | `RUSTFLAGS` |
   | --- | --- |
