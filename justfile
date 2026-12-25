@@ -11,3 +11,7 @@ ci:
 	cargo fmt --all --check
 	cargo clippy --workspace --all-features -- --deny warnings
 	sh/check-examples.sh
+
+# Compare the shims' features and versions with the latest crates.io releases. Needs the network, so `ci` leaves it out.
+drift:
+	sh/drift.sh
