@@ -10,7 +10,7 @@ Non-goals: implementing `aws-lc-rs 1.20.0` APIs inside `rind-patch` (all adapter
 
 - Bump `rind-aws-lc-rs` in `aws-lc-rs/Cargo.toml` to the crates.io release resolving [kixel-ai/rind#2870](https://github.com/kixel-ai/rind/issues/2870).
 - Add a smoke test in `tests/consumer/aws-lc-rs/` covering `aws-lc-rs 1.20.0` additions (`aead::LessSafeKey::seal_out_of_place_append`, non-`'static` `RsaKeyPair::sign`, `EcdsaKeyPair::with_algorithm`, `PqdsaKeyPair::seed`).
-- Update `README.md`'s compatibility matrix and `sh/drift.sh`'s tracked `aws-lc-rs` minor version (if landed) from `1.19` to `1.20`.
+- Update `README.md`'s compatibility matrix and `TRACKED_AWS_LC_RS_MINOR` in `sh/drift.sh` from `1.19` to `1.20`.
 - Run `just ci` and confirm zero crates.io `aws-lc-rs` / `aws-lc-sys` resolution.
 
 ## Waiting
@@ -20,4 +20,3 @@ Non-goals: implementing `aws-lc-rs 1.20.0` APIs inside `rind-patch` (all adapter
 ## Related
 
 - [Rewrite README as a 5-minute swap guide with compatibility matrix, examples, and llms.txt](/quest/m1/swap-guide-examples-and-llms-txt.md) - owns the `README.md` compatibility matrix
-- [Add scheduled upstream feature and version drift check](/quest/m1/upstream-drift-monitor.md) - owns `TRACKED_AWS_LC_RS_MINOR`
