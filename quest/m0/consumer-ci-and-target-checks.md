@@ -2,7 +2,7 @@
 
 ## Goal
 
-`just ci` and `.github/workflows/build.yml` verify both shims across `no_std`, `wasm32`, minimal-feature, negative-guard, and real downstream consumer builds (`rustls 0.23` on both `aws_lc_rs` and `ring` with `tls12`, `quinn-proto 0.11`, `reqwest 0.13`, `jsonwebtoken 12`, `hyper-rustls 0.27`, and `rcgen 0.14`), asserting via `cargo metadata` that zero crates.io `ring`, `aws-lc-rs`, `aws-lc-sys`, or `aws-lc-fips-sys` packages remain in the resolved graph.
+`just ci` and `.github/workflows/build.yml` verify both shims across `no_std`, `wasm32`, minimal-feature, negative-guard, and real downstream consumer builds (`rustls 0.23` on both `aws_lc_rs` and `ring` with `tls12`, `quinn-proto 0.11`, `reqwest 0.13`, `jsonwebtoken 12`, `hyper-rustls 0.27`, and `rcgen 0.14`), asserting that the `ring` fixture resolves `ring` exclusively to the local shim with zero `aws-lc-rs`/`aws-lc-sys`/`aws-lc-fips-sys` packages and that the `aws-lc-rs` fixture resolves `aws-lc-rs` exclusively to the local shim with zero `aws-lc-sys`/`aws-lc-fips-sys` packages and builds no `ring` on the host target.
 
 Non-goals: enabling CI on pull requests (repo policy runs `just ci` locally via `.githooks/pre-push` and on `main` pushes), adding write permissions to workflows, or testing upstream `aws-lc-rs 1.20.0`-only APIs before [bump-rind-aws-lc-rs-1-20](/quest/m1/bump-rind-aws-lc-rs-1-20.md).
 
@@ -28,7 +28,7 @@ Implementation steps:
      - `wasm32-wasip2`: `cargo check --workspace --target wasm32-wasip2`
    - Consumer fixture checks (run for both `tests/consumer/ring` and `tests/consumer/aws-lc-rs`):
      - In `tests/consumer/ring`: assert via `cargo metadata --format-version 1` + `jq` that `ring` resolves exclusively to the local path shim (`source == null`) and zero `aws-lc-rs`, `aws-lc-sys`, or `aws-lc-fips-sys` packages exist; then run `cargo clippy` and `cargo run`.
-     - In `tests/consumer/aws-lc-rs`: assert via `cargo metadata --format-version 1` + `jq` that `aws-lc-rs` resolves exclusively to the local path shim (`source == null`) and zero `ring`, `aws-lc-sys`, or `aws-lc-fips-sys` packages exist; then run `cargo clippy` and `cargo run`.
+     - In `tests/consumer/aws-lc-rs`: assert via `cargo metadata --format-version 1` + `jq` that `aws-lc-rs` resolves exclusively to the local path shim (`source == null`) and zero `aws-lc-sys` or `aws-lc-fips-sys` packages exist, and assert via host-target `cargo tree -e normal,build -i ring` that stdout is empty (no `ring` built on the host; omit `--target all` and do not assert zero `ring` in `cargo metadata`, because `rustls-webpki`'s weak `ring?/alloc` feature and `quinn-proto`'s `wasm32-unknown-unknown` `ring` dependency keep `ring` in metadata/lockfiles without compiling it on the host); then run `cargo clippy` and `cargo run`.
 3. **Update `.github/workflows/build.yml` and `justfile`**:
    - Add `targets: x86_64-unknown-none, wasm32-unknown-unknown, wasm32-wasip2` to `dtolnay/rust-toolchain` in `.github/workflows/build.yml`.
    - Have both `just ci` and `.github/workflows/build.yml` call the same check script so local pre-push and `main` CI never drift.
