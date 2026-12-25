@@ -35,5 +35,4 @@ Implementation steps:
 
 ## Related
 
-- [Add scheduled upstream feature and version drift check](/quest/m1/upstream-drift-monitor.md) - pairs with this CI to catch new upstream features and minor releases
 - [Bump aws-lc-rs shim pin once rind-aws-lc-rs ships 1.20 parity](/quest/m1/bump-rind-aws-lc-rs-1-20.md) - extends `tests/consumer/` with `1.20.0` API smoke tests
