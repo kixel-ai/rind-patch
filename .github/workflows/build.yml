@@ -31,6 +31,7 @@ jobs:
         with:
           toolchain: stable
           components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
 
       - name: Format
         run: cargo fmt --all --check
@@ -39,3 +40,6 @@ jobs:
       # binary patching from this repository does.
       - name: Lint
         run: cargo clippy --workspace --all-features -- --deny warnings
+
+      - name: Check examples
+        run: sh/check-examples.sh

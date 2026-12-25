@@ -6,7 +6,8 @@
 default:
 	just --list
 
-# Run what CI runs: formatting, then lints of every shim against the rind adapter published on crates.io.
+# Run what CI runs: formatting, then lints of every shim against the rind adapter published on crates.io, then the examples.
 ci:
 	cargo fmt --all --check
 	cargo clippy --workspace --all-features -- --deny warnings
+	sh/check-examples.sh

@@ -4,7 +4,7 @@
 
 Both shims compile on `#![no_std]` targets, declare `rust-version = "1.90"` matching `rind 0.5.0`, require minimum adapter releases that supply every documented API (`rind-ring = "0.17.5"`, `rind-aws-lc-rs = "1.0.4"`), mirror `aws-lc-rs`'s `ring-io -> alloc` implication and `dev-tests-only` release-profile panic guard, and replace every remaining `moq-dev` URL with `kixel-ai`.
 
-Non-goals: duplicating open contributor PR [#9](https://github.com/kixel-ai/rind-patch/pull/9) (`fips = []` + `compile_error!`), rewriting the full `README.md` swap guide (owned by [m1/swap-guide-examples-and-llms-txt](/quest/m1/swap-guide-examples-and-llms-txt.md)), or adding `aws-lc-rs 1.20.0` APIs (tracked upstream in [kixel-ai/rind#2870](https://github.com/kixel-ai/rind/issues/2870)).
+Non-goals: duplicating open contributor PR [#9](https://github.com/kixel-ai/rind-patch/pull/9) (`fips = []` + `compile_error!`), rewriting the full `README.md` swap guide (landed separately), or adding `aws-lc-rs 1.20.0` APIs (tracked upstream in [kixel-ai/rind#2870](https://github.com/kixel-ai/rind/issues/2870)).
 
 ## Plan
 
@@ -32,4 +32,3 @@ Implementation steps:
 ## Related
 
 - [Add no_std, wasm32, and downstream consumer matrix checks to CI](/quest/m0/consumer-ci-and-target-checks.md) - locks these invariants into CI
-- [Rewrite README as a 5-minute swap guide with compatibility matrix, examples, and llms.txt](/quest/m1/swap-guide-examples-and-llms-txt.md) - full documentation overhaul after URL fix
