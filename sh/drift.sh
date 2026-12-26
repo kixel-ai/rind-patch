@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Compare the shims with the latest releases on crates.io, and fail on an
-# upstream feature no shim mirrors or a minor release nobody has reviewed.
+# Check crates.io for upstream features the shims lack, a newer aws-lc-rs
+# minor, or a newer adapter release, including patches.
 # Upstream can fail it with no change here, so it runs weekly from .github/workflows/drift.yml rather
 # than in `just ci`.
 set -euo pipefail
@@ -63,9 +63,9 @@ jq --null-input --raw-output \
 	def unreviewed($name; $adapter):
 		(shim($name).dependencies | map(select(.name == $adapter)) | first
 			// error("the \($name) shim does not depend on \($adapter)")) as $dep
-		| ($dep.req | capture("^[\\^~=]?(?<minor>[0-9]+\\.[0-9]+)\\.[0-9]+$").minor
-			// error("cannot read the minor version of \($adapter) \($dep.req)")) as $pin
-		| select((.vers | minor) > ($pin | minor))
+		| ($dep.req | capture("^[\\^~=]?(?<vers>[0-9]+\\.[0-9]+\\.[0-9]+)$").vers
+			// error("cannot read the version of \($adapter) \($dep.req)")) as $pin
+		| select((.vers | numbers) > ($pin | numbers))
 		| "\($adapter) \(.vers) is out, but \($name)/Cargo.toml pins \($dep.req): review the release and bump the pin";
 
 	($ring | latest("ring"; "0.17.")) as $ring
