@@ -26,7 +26,7 @@ Non-goals: generating `ring/Cargo.toml` / `aws-lc-rs/Cargo.toml` or replacing `T
 
 3. **Add `--index-dir <dir>` offline mode and wire regression tests into `sh/check.sh`**:
    - Support `--index-dir <dir>` in `sh/drift.sh` to read `<dir>/<crate>` JSONL sparse-index files directly instead of fetching from `https://index.crates.io`, failing loud on missing files or invalid arguments.
-   - Add compact offline test cases (run by `sh/check.sh` with zero network access) covering:
+   - Add `tests/drift.sh` (invoked by `sh/check.sh` with zero network access), generating minimal temporary JSONL sparse-index fixtures in `mktemp -d` rather than committing static mock index files, covering:
      - Clean match (`No drift`, exit 0)
      - Unmirrored feature from `features`, `features2`, and implicit optional dependency (non-`dep:`)
      - `dep:`-hidden optional dependency ignored

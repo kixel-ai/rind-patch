@@ -8,12 +8,15 @@ Non-goals: templating or code-generating prose in `README.md`/`llms.txt`, duplic
 
 ## Plan
 
+Settled design (no open `## Waiting` choices):
+- ✅ Replace the four `cargo tree -i` verification commands in `README.md` and `llms.txt` with one `cargo tree --workspace --target all -e normal,build --prefix none --format '{p}' | grep -E '^(ring|aws-lc-(rs|sys|fips-sys)) ' | sort -u` command plus a one-line PowerShell `Select-String` equivalent for Windows — eliminates four multi-target walks whose exit code `101` conflates "cleanly absent" with "leaked crates.io duplicate (`ambiguous`)", automatically skips inactive weak `ring?/alloc` deps without confusing `nothing to print` output, matches the `cargo tree --prefix none --format '{p}'` pattern `sh/check.sh` already uses, and avoids requiring `jq` on consumer machines (rejected: requiring `jq` via `cargo metadata --format-version 1 | jq`; keeping four ambiguous exit-101 `cargo tree -i` commands).
+
 1. **Simplify the swap verification step in `README.md` and `llms.txt`**:
-   - Update Step 3 in `README.md` and the matching verification block in `llms.txt` according to the settled `## Waiting` choice below, removing the ambiguous exit-101 "did not match any packages / nothing to print vs ambiguous" interpretation table.
-   - Clarify Step 2 (`cargo update`) so a single-backend workspace does not hit Cargo's unmatched package-spec error when copy-pasting both `-p ring` and `-p aws-lc-rs`.
+   - Replace Step 3 in `README.md` and the matching verification block in `llms.txt` with the single `cargo tree ... | grep -E '^(ring|aws-lc-(rs|sys|fips-sys)) ' | sort -u` check (and a one-line PowerShell `Select-String '^(ring|aws-lc-(rs|sys|fips-sys)) ' | Sort-Object -Unique` note for Windows), showing the exact expected output (`ring v0.17.999` and/or `aws-lc-rs v1.999.0` from `rind-patch`, with no crates.io version or `aws-lc-sys`/`aws-lc-fips-sys` lines) and removing the exit-101 "did not match any packages / nothing to print vs ambiguous" interpretation table.
+   - Clarify Step 2 (`cargo update`) to show running `cargo update -p ring` and/or `cargo update -p aws-lc-rs` for whichever crate(s) exist in `Cargo.lock` so single-backend workspaces do not hit Cargo's unmatched package-spec error on copy-paste.
 
 2. **Execute the documented verification check in `sh/check.sh`**:
-   - Run the exact documented consumer verification command against `examples/binary-workspace`, `tests/consumer/ring`, and `tests/consumer/aws-lc-rs` inside `sh/check.sh` (verifying that each prints only the expected patched shim version(s) and zero `aws-lc-sys`, `aws-lc-fips-sys`, or crates.io `ring`/`aws-lc-rs` versions).
+   - Run the exact documented consumer verification command against `examples/binary-workspace`, `tests/consumer/ring`, and `tests/consumer/aws-lc-rs` inside `sh/check.sh` (asserting that each prints only the expected patched shim version(s) and zero `aws-lc-sys`, `aws-lc-fips-sys`, or crates.io `ring`/`aws-lc-rs` versions; use `|| true` or explicit non-empty output assertions in script checks so an unexpected empty match fails loud on the expected output comparison).
 
 3. **Enforce manifest-to-doc parity in `sh/check.sh`**:
    - Using the root workspace `cargo metadata` already fetched by `sh/check.sh`, `TRACKED_AWS_LC_RS_MINOR` in `sh/drift.sh`, the `examples/*/` directories on disk, and the consumer dependencies in `tests/consumer/*/Cargo.toml`, assert that `README.md` and `llms.txt` stay in lockstep on:
@@ -26,13 +29,6 @@ Non-goals: templating or code-generating prose in `README.md`/`llms.txt`, duplic
 
 4. **Verify**:
    - Run `just ci` and confirm the documented verification check and doc-parity checks pass cleanly, and temporarily perturbing a shim version, MSRV, tracked minor, or example link fails `sh/check.sh` with a clear message.
-
-## Waiting
-
-- Maintainer: How should `README.md` and `llms.txt` instruct consumers and coding agents to verify their `[patch.crates-io]` swap?
-  - Single `cargo tree` + `grep`/`sort` command (`cargo tree --workspace --target all -e normal,build --prefix none --format '{p}' | grep -E '^(ring|aws-lc-(rs|sys|fips-sys)) ' | sort -u`) with a one-line PowerShell `Select-String` note (Recommended) - replaces four exit-101-ambiguous `cargo tree -i` runs with one exit-0 pass that separates patched shims from leaked crates.io versions and skips inactive weak `ring?/alloc` deps without requiring `jq`
-  - Single `cargo metadata --format-version 1 | jq` query - machine-exact JSON source verification matching `sh/check.sh` and directly reusable as a CI gate, but requires `jq` on consumer machines
-  - Keep the four `cargo tree -i` commands and add `sh/check.sh` doc-parity checks only - stays pure-Cargo across all shells, but keeps exit-101 ambiguity between "cleanly absent" and "leaked crates.io duplicate"
 
 ## Related
 
