@@ -22,18 +22,18 @@ Non-goals: generating `ring/Cargo.toml` / `aws-lc-rs/Cargo.toml` or replacing `T
      - Every upstream feature-to-feature implication (`f -> g` where `g` is another upstream feature name, ignoring `dep:*` and `crate/feature` dependency activations) is mirrored in the shim's `[features]` entry for `f`.
      - Align `aws-lc-rs/Cargo.toml`'s `non-fips` entry to `non-fips = ["aws-lc-sys", "rind-aws-lc-rs/non-fips"]` so it mirrors upstream `aws-lc-rs` (`non-fips = ["aws-lc-sys"]`) and `rind-aws-lc-rs` (`non-fips = ["aws-lc-sys"]`) without false drift noise.
    - **Upstream breaking-series drift**: Check for any non-yanked stable release of each shimmed crate whose breaking series exceeds the shim's tracked series (such as `ring 0.18.0` or `aws-lc-rs 2.0.0`) and report it as drift.
-   - **Adapter MSRV (`rust_version`) drift**: Compare the latest non-yanked stable adapter's `rust_version` field from the crates.io sparse index against the shim's declared `rust_version` from `cargo metadata`, flagging whenever an adapter requires a newer Rust version than the shim declares.
+   - **Adapter MSRV (`rust_version`) drift**: Compare the latest non-yanked stable adapter's `rust_version` field from the crates.io sparse index against the shim's declared `rust_version` from `cargo metadata` — padding both versions to three numeric components (`[major, minor, patch]`, defaulting a missing patch to `0`, so `1.90` and `1.90.0` compare equal) — and flag whenever an adapter requires a newer Rust version than the shim declares.
 
 3. **Add `--index-dir <dir>` offline mode and wire regression tests into `sh/check.sh`**:
    - Support `--index-dir <dir>` in `sh/drift.sh` to read `<dir>/<crate>` JSONL sparse-index files directly instead of fetching from `https://index.crates.io`, failing loud on missing files or invalid arguments.
-   - Add `tests/drift.sh` (invoked by `sh/check.sh` with zero network access), generating minimal temporary JSONL sparse-index fixtures in `mktemp -d` rather than committing static mock index files, covering:
+   - Add `tests/drift.sh` (invoked by `sh/check.sh` with zero network access), unsetting `TRACKED_AWS_LC_RS_MINOR` at startup (setting it explicitly only in the override test case so caller env vars cannot break `just ci`) and generating minimal temporary JSONL sparse-index fixtures in `mktemp -d` rather than committing static mock index files, covering:
      - Clean match (`No drift`, exit 0)
      - Unmirrored feature from `features`, `features2`, and implicit optional dependency (non-`dep:`)
      - `dep:`-hidden optional dependency ignored
      - Upstream `default`-feature drift and intra-feature implication drift
      - Adapter patch, minor, and major releases (including multi-digit patch numbers)
      - Upstream breaking-series release (`ring 0.18.0`, `aws-lc-rs 2.0.0`)
-     - Adapter `rust_version` MSRV bump above the shim's declared `rust-version`
+     - Adapter `rust_version` MSRV equality (`1.90` vs `1.90.0` passes) and bump above the shim's declared `rust-version` (fails)
      - Yanked and prerelease versions ignored
      - `TRACKED_AWS_LC_RS_MINOR` mismatch and override
 

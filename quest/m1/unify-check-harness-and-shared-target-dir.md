@@ -9,7 +9,7 @@ Non-goals: merging `tests/consumer/ring` and `tests/consumer/aws-lc-rs` into one
 ## Plan
 
 1. **Share one target directory across all checked workspaces**:
-   - Export `CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target}"` near the top of `sh/check.sh` (matching upstream `kixel-ai/rind`'s `sh/patch.sh` `--target-dir target`), respecting any caller-set `CARGO_TARGET_DIR`.
+   - Export an absolute `CARGO_TARGET_DIR` near the top of `sh/check.sh` (defaulting to `$PWD/target`, and resolving any relative caller-provided `CARGO_TARGET_DIR` against `$PWD` before exporting so `check_workspace`'s `cd` never creates per-workspace `target/` directories; matches upstream `kixel-ai/rind`'s `sh/patch.sh` `--target-dir target`).
    - Every standalone workspace keeps its own lockfile and isolated dependency resolution while reusing compiled shared dependencies (`rind`, `rustls`, `rustls-webpki`, `quinn-proto`, `hyper-rustls`, `rcgen`, `reqwest`, `tokio`, `hyper`, `bytes`, `serde`, `untrusted`, `zeroize`) in a single root `target/` directory that root `cargo clean` can clear.
 
 2. **Make `expect_packages` order-independent**:
@@ -26,10 +26,10 @@ Non-goals: merging `tests/consumer/ring` and `tests/consumer/aws-lc-rs` into one
      - Automatic `cargo run` for every local workspace member declaring a `bin` target in the already-fetched `cargo metadata`, removing the hardcoded `(cd examples/binary-workspace && cargo run ...)` special case so any future binary example is automatically executed.
 
 4. **Close the missing `ring-io` `--no-default-features` check**:
-   - Add `cargo check -p aws-lc-rs --no-default-features --features ring-io` under `== Feature edges` in `sh/check.sh` (preventing regressions of the `ring-io -> alloc` fix from PR #12).
+   - Under `== Feature edges` in `sh/check.sh`, assert from `cargo metadata` that `aws-lc-rs`'s `ring-io` feature implies `alloc` (and activates `rind-aws-lc-rs/alloc` and `rind-aws-lc-rs/ring-io` under `--no-default-features --features ring-io`) so a missing `ring-io -> alloc` edge fails loud even when `rind-aws-lc-rs` does not gate `Vec` usage on `feature = "alloc"`, and run `cargo check -p aws-lc-rs --no-default-features --features ring-io`.
 
 5. **Verify**:
-   - Run `just ci` on a clean checkout and confirm only the root `target/` directory is created (no `tests/consumer/*/target` or `examples/*/target`), all consumer and example checks pass, and intentionally breaking either `expect_packages` ordering, `ring-io` without `alloc`, or `ring/wasm32_unknown_unknown_js` forwarding causes `sh/check.sh` to fail loud.
+   - Run `just ci` (and `CARGO_TARGET_DIR=target just ci`) on a clean checkout and confirm only the single target directory is created (no `tests/consumer/*/target` or `examples/*/target`), all consumer and example checks pass, reordering expected lines in `expect_packages` still passes while an unexpected package or source fails, and temporarily removing `alloc` from `aws-lc-rs`'s `ring-io` feature or `rind-ring/wasm32_unknown_unknown_js` from `ring`'s feature table causes `sh/check.sh` to fail loud.
 
 ## Related
 
