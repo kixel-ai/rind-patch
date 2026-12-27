@@ -1,5 +1,6 @@
 [package]
-name = "app"
+# Namespaced so Cargo's recursive git-repo scan never indexes a generic crate name.
+name = "rind-patch-example-app"
 version = "0.0.0"
 edition = "2024"
 publish = false
