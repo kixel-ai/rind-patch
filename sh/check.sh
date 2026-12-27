@@ -7,7 +7,14 @@
 # Rust targets.
 set -euo pipefail
 
+if [[ -n ${CARGO_TARGET_DIR:-} ]]; then
+	[[ $CARGO_TARGET_DIR == /* ]] || CARGO_TARGET_DIR="$PWD/$CARGO_TARGET_DIR"
+fi
+
 cd "$(dirname "$0")/.."
+
+# Share compiled dependencies across the root workspace, consumer fixtures, and examples.
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target}"
 
 # It overrides the dev-tests-only guard this checks.
 unset AWS_LC_RS_DEV_TESTS_ONLY
