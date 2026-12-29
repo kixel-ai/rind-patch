@@ -3,12 +3,19 @@ name: Build
 permissions:
   contents: read
 
-# Runs after a change lands on main, never on a pull request: the committed
-# .githooks/pre-push runs the same checks (`just ci`) before each push.
+# Build runs on main, never on pull requests. Docs, quest, and agent skill
+# changes alone skip both this workflow and `just ci` in .githooks/pre-push.
 on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '**.md'
+      - 'llms.txt'
+      - 'LICENSE-*'
+      - 'quest/**'
+      - '.agents/**'
+      - '.claude/**'
 
 # A newer push to main supersedes an older one's build.
 concurrency:
