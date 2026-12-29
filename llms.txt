@@ -36,7 +36,7 @@ Pitfalls:
 ## Docs
 
 - [README](https://github.com/kixel-ai/rind-patch/blob/main/README.md): route picker, usage, compatibility, target requirements, and troubleshooting
-- [VISION](https://github.com/kixel-ai/rind-patch/blob/main/VISION.md): project scope, bets, and maintenance-mode anti-goals
+- [VISION](https://github.com/kixel-ai/rind-patch/blob/main/VISION.md): project scope, bets, and anti-goals
 - [rind llms.txt](https://rind.kixel.me/llms.txt): rind's own docs and per-library migration guides
 
 ## Shims
