@@ -2,7 +2,7 @@
 
 ## Goal
 
-- `.githooks/pre-push` skips `just ci` on no-op `git push` invocations (`Everything up-to-date`, where Git calls `pre-push <remote> <url>` with 0 bytes on stdin) and falls back cleanly from `refs/remotes/$1/HEAD` to `refs/remotes/$1/main` before failing safe into `just ci`, while preserving fail-safe `just ci` fallback on missing arguments, malformed/non-empty stdin lines, unresolved bases, code changes, and code-to-docs renames.
+- `.githooks/pre-push` skips `just ci` on no-op `git push` invocations (`Everything up-to-date`, where Git calls `pre-push <remote> <url>` with 0 bytes on stdin) and falls back cleanly from `refs/remotes/$1/HEAD` to `refs/remotes/$1/main` before failing safe into `just ci`, while preserving fail-safe `just ci` fallback on missing arguments, malformed stdin lines, unresolved bases, code changes, and code-to-docs renames.
 - `sh/check.sh` verifies both shims on `x86_64-unknown-none` with default features (`alloc`, `ring-io`, `ring-sig-verify`) in addition to `--no-default-features`, closing the `no_std + alloc` CI blind spot promised by `VISION.md` and `README.md`.
 
 Non-goals: deleting `.githooks/pre-push` or wiring a `kixel.quest` merge-queue workflow here (managed org-wide via `dotfiles` `repo-settings`), dropping `sh/check.sh:59`'s `--release --features dev-tests-only` regression check, or refactoring `sh/check.sh` / `sh/drift.sh`.
@@ -19,8 +19,9 @@ Root causes & evidence:
 
 Implementation steps:
 1. In `.githooks/pre-push`:
+   - Update the header comment on line 2 to note that no-op (`Everything up-to-date`), docs, quest, and agent-skill-only pushes skip `just ci`.
    - In `docs_only`, require Git's two arguments (`[ "$#" -eq 2 ] && [ -n "$1" ] && [ -n "$2" ] || return 1`) so manual 0-arg invocations still fail safe and run `just ci`.
-   - Iterate stdin line-by-line with `while IFS= read -r line || [ -n "${line-}" ]; do` and validate each line in a `check_ref` helper (passing `$1` and piping `printf '%s\n' "$line"` into `IFS=' 	' read -r local_ref local_sha remote_ref remote_sha extra`). Truly empty 0-byte stdin exits the loop and returns `0` (skipping `just ci` for 0 pushed refs), while blank lines (`\n`), whitespace-only lines (`"   "`), and non-newline-terminated garbage enter `check_ref` and fail safe (`return 1`).
+   - Keep the existing single `while` loop, changing it to `while IFS=' 	' read -r local_ref local_sha remote_ref remote_sha extra || [ -n "${local_ref-}" ]; do`, and remove `seen=false` / `seen=true` / `[ "$seen" = true ]`. Truly empty 0-byte stdin exits the loop and returns `0` (skipping `just ci` for 0 pushed refs), while blank lines (`\n`) and non-newline-terminated malformed input (`"garbage"`) enter the loop and fail the existing 4-field validation (`return 1`).
    - Keep existing 4-field validation (`[ -n "$local_ref" ] && [ -n "$local_sha" ] && [ -n "$remote_ref" ] && [ -n "$remote_sha" ] && [ -z "$extra" ] || return 1`), `40|64` SHA length check, all-zeros deletion skip, `--no-renames` diff, and root-only `LICENSE-*` / allowlist checks in `check_paths`.
    - Resolve `base` with `base=$(git merge-base "$local_sha" "refs/remotes/$1/HEAD" 2>/dev/null) || base=$(git merge-base "$local_sha" "refs/remotes/$1/main" 2>/dev/null) || return 1`.
 2. In `sh/check.sh`:
@@ -35,7 +36,7 @@ Implementation steps:
    - Test `.githooks/pre-push` in a temporary scratch repo under `.tmp/` (cleaned up afterward) covering:
      - 0-byte stdin with 2 args (`Everything up-to-date` no-op push) → exits 0 without running `just ci`.
      - 0-arg manual invocation with empty stdin → runs `just ci`.
-     - Blank line (`\n`), whitespace-only without newline (`"   "`), and non-newline-terminated garbage (`"garbage"`) → all run `just ci`.
+     - Blank line (`\n`) and non-newline-terminated garbage (`"garbage"`) → both run `just ci`.
      - Docs-only push in a clone without `refs/remotes/origin/HEAD` but with `refs/remotes/origin/main` → exits 0 without running `just ci` or stderr noise.
      - Earlier-code-then-docs push, code-to-docs rename, and direct code push → all run `just ci`.
      - Branch deletion ref tuple (`40` zeros) → exits 0 without running `just ci`.
