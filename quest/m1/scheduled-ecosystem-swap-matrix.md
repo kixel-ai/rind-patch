@@ -26,7 +26,7 @@ Implementation steps:
    - Check each crate in its own small generated crate (so one crate's optional dep cannot mask another's resolution) patching both `ring = { path = "$PWD/ring" }` and `aws-lc-rs = { path = "$PWD/aws-lc-rs" }`:
      - `sqlx` (`default-features = false`, pure-Rust `runtime-tokio` + `tls-rustls-ring` and `tls-rustls-aws-lc-rs`, `postgres`)
      - `libp2p` (`default-features = false`, `noise`, `tls`, `quic`, `tokio`)
-     - `hickory-dns` / `hickory-proto` (`default-features = false`, `tls-aws-lc-rs` and `tls-ring`)
+     - `hickory-resolver` (`default-features = false`, `tls-aws-lc-rs` and `tls-ring`)
      - `s2n-quic-crypto` (default features)
      - `rustls-acme` (default features / `ring` + `aws-lc-rs`)
      - `boringtun` (pure-Rust WireGuard over `ring`)

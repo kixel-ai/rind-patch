@@ -36,7 +36,7 @@ Implementation steps:
      - `rind_series_split`: compares the `rind` normal dependency requirement (`kind == null` or `"normal"`) of latest `rind-ring` vs latest `rind-aws-lc-rs` and flags when their major/minor series diverge.
    - Update the top comment from weekly to daily.
 2. Add `sh/test-drift.sh` (executable, `set -euo pipefail`, passing `shellcheck`):
-   - Generates minimal synthetic sparse-index + metadata JSON fixtures under `mktemp -d` (cleaned up on `EXIT`) and invokes `DRIFT_INDEX_DIR="$tmp" sh/drift.sh` across cases:
+   - Generates minimal synthetic sparse-index + metadata JSON fixtures under `mktemp -d` (cleaned up on `EXIT`) and invokes `sh/drift.sh` with `DRIFT_INDEX_DIR="$tmp"` and explicit `TRACKED_RING_PATCH`, `KNOWN_RING_PATCH`, `TRACKED_AWS_LC_RS_MINOR`, and `KNOWN_AWS_LC_RS_MINOR` environment overrides in every test case (so live default bumps in `sh/drift.sh`, such as `/quest/m1/bump-rind-aws-lc-rs-1-20.md`, never break offline tests), covering:
      - Clean baseline (`No drift`, exit 0).
      - Known `aws-lc-rs` minor gap (`note:`, `No actionable drift`, exit 0) vs unknown `aws-lc-rs` minor (`drift:`, exit 1) vs `KNOWN_AWS_LC_RS_MINOR=""` (exit 1).
      - `ring 0.17.15` patch bump (`drift:`, exit 1) and `ring 0.18.0` / `aws-lc-rs 2.0.0` breaking series (`drift:`, exit 1).

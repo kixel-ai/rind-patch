@@ -28,8 +28,9 @@ Implementation steps:
    - Guard `if:` strictly matching `github.repository == 'kixel-ai/rind-patch' && github.event_name == 'push' && !github.event.deleted && github.ref_protected && github.ref == 'refs/heads/quest-queue/main/candidate'`.
    - `runs-on: [self-hosted, public-linux-arm64]`, `timeout-minutes: 30`, `env: CARGO_INCREMENTAL: 0`.
    - Use `kixel-ai/quest/.github/actions/queue-run` pinned to the latest release commit SHA with `check-picks: "true"` and a command running `nix develop --command bash -euo pipefail -c ...` that checks `git diff --no-renames --name-only "$BASE..HEAD"`: if every changed path matches the docs/quest/skill/`quest.toml` allowlist, run `quest check` and exit 0 (keeping `Queue / Check` green and fast on docs-only candidates without `paths-ignore` stalling the required check); otherwise run `actionlint` and `just ci`.
-5. In `.github/workflows/build.yml`:
-   - Add `'quest.toml'` to `on.push.paths-ignore` (and keep `build.yml` as post-merge `main` coverage on `ubuntu-24.04` x86_64 alongside `public-linux-arm64` merge-queue gating).
+5. In `.github/workflows/build.yml` and `.githooks/pre-push`:
+   - Add `'quest.toml'` to `.github/workflows/build.yml`'s `on.push.paths-ignore` (keeping `build.yml` as post-merge `main` coverage on `ubuntu-24.04` x86_64 alongside `public-linux-arm64` merge-queue gating).
+   - Mirror root-only `quest.toml` in `.githooks/pre-push`'s `check_paths` allowlist (`LICENSE-*|quest.toml`) so local pushes match `paths-ignore` until `/quest/m0/retire-pre-push-hook.md` deletes the hook.
 6. Validation:
    - Run `actionlint .github/workflows/*.yml`.
    - Run `nix flake check` (or `nix develop --command just ci` inside `quest gate`) to verify the devShell builds cleanly and runs `just ci` without `~/work/rind`.

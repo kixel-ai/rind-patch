@@ -24,7 +24,7 @@ Implementation steps:
 
 ## Waiting
 
-- kixel-ai/dotfiles: [kixel-ai/dotfiles#2038](https://github.com/kixel-ai/dotfiles/issues/2038) (register `kixel-ai/rind-patch` in `quest-land.toml`, admit `rind-patch/.github/workflows/queue-build.yml@refs/heads/main` on `public-linux-arm64`, and run `repo-settings apply`) — wait until `gh api repos/kixel-ai/rind-patch/rulesets --jq '.[].rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context'` reports `Queue / Check` on `main` and a candidate push to `quest-queue/main/candidate` succeeds.
+- kixel-ai/dotfiles: [kixel-ai/dotfiles#2038](https://github.com/kixel-ai/dotfiles/issues/2038) (register `kixel-ai/rind-patch` in `quest-land.toml`, admit `rind-patch/.github/workflows/queue-build.yml@refs/heads/main` on `public-linux-arm64`, and run `repo-settings apply`) — wait until `gh api repos/kixel-ai/rind-patch/rules/branches/main --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context'` reports `Queue / Check` on `main` and a candidate push to `quest-queue/main/candidate` succeeds.
 
 ## Related
 

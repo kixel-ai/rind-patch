@@ -9,6 +9,6 @@
 ## Verification & Blast Radius
 
 - **`main` is live for downstream consumers and `kixel-ai/rind`'s `sh/patch.sh`** (which pulls `main` unpinned to test against local adapters). Prefer mechanical checks in `sh/check.sh` over prose rules.
-- **Checks:** PRs currently run no GitHub Actions CI; run `just ci` locally (`sh/check.sh`, whose header lists required tools/targets) before pushing code. `.github/workflows/build.yml` runs `sh/check.sh` on `main`; `.githooks/pre-push` enforces `just ci` on code pushes when repo hooks are active (delete it once the `kixel.quest` merge queue is live).
+- **Checks:** PRs currently run no GitHub Actions CI; run `just ci` locally (`sh/check.sh`, whose header lists required tools/targets) before pushing code. `.github/workflows/build.yml` runs `sh/check.sh` on `main`; `.githooks/pre-push` enforces `just ci` on code pushes when repo hooks are active.
 - **Drift:** `just drift` (`sh/drift.sh`, `.github/workflows/drift.yml`) compares the shims against crates.io for upstream feature, default-feature, series, adapter-release, and MSRV drift.
 - **Quests:** Before any work, run `quest context` and follow it (or read https://github.com/kixel-ai/quest/blob/main/docs/context.md where `quest` is absent) unless this session already holds its rules.
