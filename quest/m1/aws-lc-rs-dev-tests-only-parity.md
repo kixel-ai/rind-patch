@@ -21,7 +21,8 @@ Implementation steps:
 2. In `sh/check.sh`:
    - Remove the `unset AWS_LC_RS_DEV_TESTS_ONLY` comment/line and the `refuses "dev-tests-only feature only allowed for dev profile builds" check -p aws-lc-rs --release --features dev-tests-only` check.
    - Verify `cargo check -p aws-lc-rs --release --features dev-tests-only` succeeds cleanly (confirming `dev-tests-only = ["rind-aws-lc-rs/dev-tests-only"]` remains forwarded without a release-profile panic).
-3. Run `just ci` and confirm zero crates.io `aws-lc-rs` / `aws-lc-sys` resolution. Record [PR #12](https://github.com/kixel-ai/rind-patch/pull/12) via `quest pr caused-by`.
+3. In `VISION.md:9`, replace `guards (once upstream ships them)` with `guards (except compile-erroring on \`fips\` below)` so the removed `dev-tests-only` build script is not misread as missing while upstream stays build-script-free.
+4. Run `just ci` and confirm zero crates.io `aws-lc-rs` / `aws-lc-sys` resolution. Record [PR #12](https://github.com/kixel-ai/rind-patch/pull/12) via `quest pr caused-by`.
 
 ## Closes
 
