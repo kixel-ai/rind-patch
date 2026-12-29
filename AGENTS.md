@@ -1,7 +1,14 @@
-`rind-patch` holds unpublished `[patch.crates-io]` shim crates (`ring/`, `aws-lc-rs/`) re-exporting [kixel-ai/rind](https://github.com/kixel-ai/rind)'s published adapters (`rind-ring`, `rind-aws-lc-rs`).
+`rind-patch` holds unpublished `[patch.crates-io]` shim crates (`ring/`, `aws-lc-rs/`) re-exporting [kixel-ai/rind](https://github.com/kixel-ai/rind)'s published crates.io adapters (`rind-ring`, `rind-aws-lc-rs`). See [VISION.md](VISION.md) for direction.
 
-- Upstream: `kixel-ai/rind` (`sh/patch.sh` and `patch/fixture` test these shims against local adapters).
-- Keep the root `[workspace]` restricted to published-name shims; keep any test fixtures or examples in their own excluded `[workspace]` so downstream `[patch.crates-io]` consumers never resolve fixture dependencies.
-- Pull requests run no CI. Run `just ci` locally before pushing code. `.githooks/pre-push` enforces it and skips docs, quest, and agent skill changes alone. Both `just ci` and `.github/workflows/build.yml` run `sh/check.sh`, whose header lists the required tools and Rust targets. Add checks there.
-- `just drift` compares the shims with the latest crates.io releases; `.github/workflows/drift.yml` runs it weekly.
-- Quests: before any work, run `quest context` and follow it, or read https://github.com/kixel-ai/quest/blob/main/docs/context.md where `quest` is not installed, unless this session already holds its rules.
+## Invariants
+
+- **Thin glass shims:** `ring/` and `aws-lc-rs/` are pure `pub use` re-exports of published crates.io `rind-*` adapters (never git/path `rind`), with zero `build.rs` or custom logic beyond `aws-lc-rs`'s `fips` `compile_error!`. Fix API/behavior gaps upstream in `kixel-ai/rind`.
+- **Workspace & crate-name isolation:** Keep root `[workspace]` strictly to published-name shims (`ring`, `aws-lc-rs`). Every fixture or example must define its own `[workspace]`, `publish = false`, and a `rind-patch-*` crate name—Cargo recursively scans every `Cargo.toml` in a patched git repo and indexes generic names.
+- **Single `rind` series & lockstep bumps:** Keep `ring` and `aws-lc-rs` on the same `rind` major/minor series so dual-shim workspaces never compile two copies of `rind`. When bumping adapter pins, tracked upstream versions, or MSRV, update `Cargo.toml`, shim `Cargo.toml`s, `sh/drift.sh`, `README.md`, and `llms.txt` together.
+
+## Verification & Blast Radius
+
+- **`main` is live for downstream consumers and `kixel-ai/rind`'s `sh/patch.sh`** (which pulls `main` unpinned to test against local adapters). Prefer mechanical checks in `sh/check.sh` over prose rules.
+- **Checks:** PRs currently run no GitHub Actions CI; run `just ci` locally (`sh/check.sh`, whose header lists required tools/targets) before pushing code. `.github/workflows/build.yml` runs `sh/check.sh` on `main`; `.githooks/pre-push` enforces `just ci` on code pushes when repo hooks are active.
+- **Drift:** `just drift` (`sh/drift.sh`, `.github/workflows/drift.yml`) compares the shims against crates.io for upstream feature, default-feature, series, adapter-release, and MSRV drift.
+- **Quests:** Before any work, run `quest context` and follow it (or read https://github.com/kixel-ai/quest/blob/main/docs/context.md where `quest` is absent) unless this session already holds its rules.
