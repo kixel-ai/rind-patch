@@ -1,5 +1,6 @@
 [package]
-name = "wasm-browser"
+# Namespaced so Cargo's recursive git-repo scan never indexes a generic crate name.
+name = "rind-patch-example-wasm-browser"
 version = "0.0.0"
 edition = "2024"
 publish = false
