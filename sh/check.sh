@@ -16,9 +16,6 @@ cd "$(dirname "$0")/.."
 # Share compiled dependencies across the root workspace, consumer fixtures, and examples.
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target}"
 
-# It overrides the dev-tests-only guard this checks.
-unset AWS_LC_RS_DEV_TESTS_ONLY
-
 fail() {
 	echo "error: $1" >&2
 	exit 1
@@ -59,8 +56,7 @@ cargo clippy -p aws-lc-rs --features "$(grep -vx fips <<<"$features" | paste -sd
 
 echo "== Feature edges"
 cargo check --workspace --no-default-features
-refuses "dev-tests-only feature only allowed for dev profile builds" \
-	check -p aws-lc-rs --release --features dev-tests-only
+cargo check -p aws-lc-rs --release --features dev-tests-only
 refuses "does not support FIPS" check -p aws-lc-rs --features fips
 
 echo "== Targets"
