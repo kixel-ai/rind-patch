@@ -1,8 +1,8 @@
 # rind-patch
 
-> Crates named `ring` and `aws-lc-rs` that re-export rind's adapters, so `[patch.crates-io]` in a binary's workspace root moves its whole dependency tree to rind.
+> Unpublished crates named `ring` (`0.17.999`) and `aws-lc-rs` (`1.999.0`) that re-export rind's adapters, so `[patch.crates-io]` in a binary's workspace root moves its whole dependency tree to rind.
 
-Add to the workspace root `Cargo.toml` (Cargo ignores it in members and libraries):
+Add to the **workspace root** `Cargo.toml` (Cargo ignores `[patch]` in members and libraries; add `rev = "<commit>"` to pin without git tags):
 
 ```toml
 [patch.crates-io]
@@ -10,7 +10,7 @@ ring = { git = "https://github.com/kixel-ai/rind-patch" }
 aws-lc-rs = { git = "https://github.com/kixel-ai/rind-patch" }
 ```
 
-Then update the lockfile, naming only the crates it has, and verify, since Cargo only warns about an unused patch:
+Update `Cargo.lock` (naming only crates already in it) and verify, since Cargo only warns when a patch goes unused:
 
 ```sh
 cargo update -p ring -p aws-lc-rs
@@ -20,27 +20,31 @@ cargo tree --workspace --target all -e normal,build -i aws-lc-sys       # absent
 cargo tree --workspace --target all -e normal,build -i aws-lc-fips-sys  # absent
 ```
 
-Absent means `did not match any packages` (exit code 101) or `nothing to print`.
+Absent means `did not match any packages` (exit code 101) or `nothing to print`. `Cargo.lock` may still list `ring` via weak optional deps (e.g. `rustls-webpki`'s `ring?/alloc`) even when unused.
 
 Pitfalls:
 
-- Rust 1.90 or newer is required.
-- `fips` is unsupported: enabling it anywhere is a compile error.
-- Exact or bounded requirements such as `=0.17.14`, and ring 0.16, bypass the patch.
-- `wasm32-unknown-unknown` needs ring's `wasm32_unknown_unknown_js` feature or `getrandom = { version = "0.4", features = ["wasm_js"] }`.
-- cargo-deny needs `allow-git = ["https://github.com/kixel-ai/rind-patch"]` and the licenses Apache-2.0, BSD-3-Clause, ISC, MIT, and Unicode-3.0.
+- Rust 1.90+ is required (edition 2024); no C compiler, CMake, or NASM.
+- `fips` is unsupported: enabling it anywhere fails compilation.
+- `aws-lc-sys` is accepted as a no-op; AWS-LC C libraries/headers are unsupported.
+- `aws-lc-rs` shim tracks 1.19; APIs new in 1.20.0 resolve to `1.999.0` and fail to compile until `kixel-ai/rind#2870`.
+- Exact/upper-bounded specs (e.g. `=0.17.14`, `<1.20`) and `ring` 0.16 bypass the patch.
+- `wasm32-wasip2` needs no extra config; `wasm32-unknown-unknown` needs `ring`'s `wasm32_unknown_unknown_js` feature or `getrandom = { version = "0.4", features = ["wasm_js"] }` (required without `ring`, since `aws-lc-rs` has no browser-RNG feature).
+- `no_std` needs a global allocator (even without `alloc`) and a `getrandom_backend` cfg in `RUSTFLAGS` on targets `getrandom` 0.4 does not support natively.
+- `cargo-deny` needs `allow-git = ["https://github.com/kixel-ai/rind-patch"]` and licenses `Apache-2.0`, `BSD-3-Clause`, `ISC`, `MIT`, `Unicode-3.0`.
 
 ## Docs
 
-- [README](https://github.com/kixel-ai/rind-patch/blob/main/README.md): route picker, swap guide, compatibility, requirements, and troubleshooting
-- [rind llms.txt](https://rind.kixel.me/llms.txt): rind's own docs, with a migration guide per library
+- [README](https://github.com/kixel-ai/rind-patch/blob/main/README.md): route picker, usage, compatibility, target requirements, and troubleshooting
+- [VISION](https://github.com/kixel-ai/rind-patch/blob/main/VISION.md): project scope, bets, and maintenance-mode anti-goals
+- [rind llms.txt](https://rind.kixel.me/llms.txt): rind's own docs and per-library migration guides
 
 ## Shims
 
-- [ring/Cargo.toml](https://github.com/kixel-ai/rind-patch/blob/main/ring/Cargo.toml): accepted ring features and the rind-ring version
-- [aws-lc-rs/Cargo.toml](https://github.com/kixel-ai/rind-patch/blob/main/aws-lc-rs/Cargo.toml): accepted aws-lc-rs features and the rind-aws-lc-rs version
+- [ring/Cargo.toml](https://github.com/kixel-ai/rind-patch/blob/main/ring/Cargo.toml): accepted `ring` features and `rind-ring` version pin
+- [aws-lc-rs/Cargo.toml](https://github.com/kixel-ai/rind-patch/blob/main/aws-lc-rs/Cargo.toml): accepted `aws-lc-rs` features and `rind-aws-lc-rs` version pin
 
 ## Examples
 
-- [binary-workspace](https://github.com/kixel-ai/rind-patch/tree/main/examples/binary-workspace): rustls, reqwest, and quinn-proto on both shims
-- [wasm-browser](https://github.com/kixel-ai/rind-patch/tree/main/examples/wasm-browser): both shims on wasm32-unknown-unknown
+- [binary-workspace](https://github.com/kixel-ai/rind-patch/tree/main/examples/binary-workspace): `rustls`, `reqwest`, and `quinn-proto` on both shims
+- [wasm-browser](https://github.com/kixel-ai/rind-patch/tree/main/examples/wasm-browser): both shims on `wasm32-unknown-unknown`
