@@ -62,6 +62,5 @@ Implementation steps:
 
 ## Related
 
-- [Fix pre-push on no-op pushes and ignore quest.toml in build.yml](/quest/m0/fix-pre-push-noop-and-quest-toml-skip.md) - interim hook and `paths-ignore` fix (disjoint from `sh/check.sh`)
 - [Add kixel.quest merge-queue workflows and minimal flake.nix](/quest/m0/add-merge-queue-workflows-and-flake.md) - mirrors the `aarch64-unknown-none` target and `shellcheck` dependency in `rust-toolchain.toml` / `flake.nix`
 - [Bump shim pins to rind 0.6.0 adapters (rind-aws-lc-rs 1.1.0 and rind-ring 0.17.6)](/quest/m1/bump-rind-aws-lc-rs-1-20.md) - automatically verified by the new single-`rind`-series gate and `no_std` default-features checks

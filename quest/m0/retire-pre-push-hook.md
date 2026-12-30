@@ -28,4 +28,3 @@ Implementation steps:
 
 ## Related
 
-- [Fix pre-push on no-op pushes and ignore quest.toml in build.yml](/quest/m0/fix-pre-push-noop-and-quest-toml-skip.md) - interim hook fix superseded once `.githooks/pre-push` is deleted
