@@ -41,4 +41,3 @@ Implementation steps:
 ## Related
 
 - [Retire .githooks/pre-push once the kixel.quest merge queue is live](/quest/m0/retire-pre-push-hook.md) - deletes `.githooks/pre-push` once `Queue / Check` is live
-- [Add mechanical shim, workspace, feature-forwarding, and target gates to sh/check.sh](/quest/m0/mechanical-shim-and-target-gates.md) - owns the `x86_64-unknown-none` and `aarch64-unknown-none` `no_std` checks in `sh/check.sh`
