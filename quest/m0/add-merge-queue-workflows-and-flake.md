@@ -7,7 +7,7 @@ Gate `main` pre-merge through `kixel.quest`'s merge queue on `[self-hosted, publ
 - Add minimal `flake.nix`, `flake.lock`, and `rust-toolchain.toml` providing the exact toolchain, Rust targets (`x86_64-unknown-none`, `aarch64-unknown-none`, `wasm32-unknown-unknown`, `wasm32-wasip2`), and tools (`jq`, `just`, `shellcheck`, `actionlint`) so both `public-linux-arm64` merge-queue runners and local `nix develop --command just ci` work without borrowing another repo's dev shell.
 - Add `.github/workflows/queue.yml` (`push` to `quest-queue/main/candidate`, calling `kixel-ai/rind-patch/.github/workflows/queue-build.yml@main`) and `.github/workflows/queue-build.yml` (`workflow_call`, job name `Check` reporting `Queue / Check`, running on `[self-hosted, public-linux-arm64]` via `kixel-ai/quest/.github/actions/queue-run`).
 
-Non-goals: editing `kixel-ai/dotfiles` here (tracked cross-repo in [kixel-ai/dotfiles#2038](https://github.com/kixel-ai/dotfiles/issues/2038)), editing `.githooks/pre-push` or `.github/workflows/build.yml` (`quest.toml` `paths-ignore` is handled by `/quest/m0/fix-pre-push-noop-and-quest-toml-skip.md` so this quest adds only new files with zero conflicts), deleting `.githooks/pre-push` before the ruleset is active (tracked in `/quest/m0/retire-pre-push-hook.md`), or adding `flake.nix` heavy dependencies beyond what `just ci`, `quest check`, and workflow lints need.
+Non-goals: editing `kixel-ai/dotfiles` here (tracked cross-repo in [kixel-ai/dotfiles#2038](https://github.com/kixel-ai/dotfiles/issues/2038)), editing `.githooks/pre-push` or `.github/workflows/build.yml` (the interim hook and `quest.toml` `paths-ignore` fixes are already landed, so this quest adds only new files with zero conflicts), deleting `.githooks/pre-push` before the ruleset is active (tracked in `/quest/m0/retire-pre-push-hook.md`), or adding `flake.nix` heavy dependencies beyond what `just ci`, `quest check`, and workflow lints need.
 
 ## Plan
 
@@ -35,5 +35,4 @@ Implementation steps:
 ## Related
 
 - [Retire .githooks/pre-push once the kixel.quest merge queue is live](/quest/m0/retire-pre-push-hook.md) - follow-up deletion once [kixel-ai/dotfiles#2038](https://github.com/kixel-ai/dotfiles/issues/2038) activates the ruleset
-- [Fix pre-push on no-op pushes and ignore quest.toml in build.yml](/quest/m0/fix-pre-push-noop-and-quest-toml-skip.md) - interim pre-push unblock and `build.yml` `quest.toml` skip until the merge queue is live
 - [kixel-ai/dotfiles#2038](https://github.com/kixel-ai/dotfiles/issues/2038) - cross-repo registration in `quest-land.toml` and `public-linux-arm64` runner-group admission
