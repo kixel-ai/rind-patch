@@ -49,6 +49,8 @@ shellcheck sh/*.sh
 if [[ -f .githooks/pre-push ]]; then
 	shellcheck .githooks/pre-push
 fi
+build_script=$(find ring aws-lc-rs -type f -name build.rs -print -quit)
+[[ -z $build_script ]] || fail "shim build script found at $build_script"
 
 # Keep this as one metadata and jq pass. The adapter features are checked
 # statically because the all-features and no-default-features checks below
@@ -63,7 +65,7 @@ jq -e --arg root "$PWD" '
     and ([ $p.dependencies[] | select(.kind == null or .kind == "normal") ]
       | length == 1
       and .[0].name == $adapter
-      and (.[0].source | startswith("registry+")))
+      and .[0].source == "registry+https://github.com/rust-lang/crates.io-index")
     and ($p.publish == [])
     and ([ $p.targets[] | select(.kind | index("custom-build")) ] | length == 0);
   (
