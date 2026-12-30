@@ -1,11 +1,14 @@
 [package]
-name = "aws-lc-rs-consumer"
+name = "rind-patch-consumer-aws-lc-rs"
 version = "0.0.0"
 edition = "2024"
 publish = false
 
 # Its own workspace, so a downstream `[patch.crates-io]` never resolves it.
 [workspace]
+
+[features]
+fips-smoke = ["rustls/fips"]
 
 [dependencies]
 aws-lc-rs = "1"

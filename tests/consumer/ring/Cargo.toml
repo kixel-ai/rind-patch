@@ -1,5 +1,5 @@
 [package]
-name = "ring-consumer"
+name = "rind-patch-consumer-ring"
 version = "0.0.0"
 edition = "2024"
 publish = false
