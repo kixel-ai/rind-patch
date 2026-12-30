@@ -3,11 +3,11 @@ name: Drift
 permissions:
   contents: read
 
-# Upstream releases land without a push here, so this looks for them weekly.
+# Upstream releases land without a push here, so this looks for them daily.
 # A failure reaches the maintainer through alert.yml.
 on:
   schedule:
-    - cron: "17 14 * * 1"
+    - cron: "17 14 * * *"
   workflow_dispatch:
 
 jobs:
