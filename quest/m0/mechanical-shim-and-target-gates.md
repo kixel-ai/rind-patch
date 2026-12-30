@@ -10,7 +10,7 @@ Convert the prose invariants in `AGENTS.md` and `VISION.md` into fast mechanical
 - `ring/Cargo.toml` forwards all 7 currently-unforwarded features that `rind-ring` declares; `sh/check.sh` verifies in a single static `jq` pass over `cargo metadata --no-deps` that every non-`default` feature on both shims (outside an explicit small allowlist, currently only `aws-lc-rs`'s `fips`) forwards to `<adapter>/<feature>` (with existing `--all-features` / `--no-default-features` clippy/check proving compilation at both extremes).
 - `sh/check.sh` verifies transitive `rustls/fips` refusal (`does not support FIPS`), isolated `aws-lc-rs`-only `wasm32-unknown-unknown` builds (without `ring`), `no_std` default-features builds on `x86_64-unknown-none` and both `--no-default-features` + default-features builds on `aarch64-unknown-none` (matching `README.md`), and `shellcheck` across `sh/*.sh` and `.githooks/pre-push` (while it exists).
 
-Non-goals: per-feature sequential `cargo check` / `cargo metadata` loops across empty no-op features (44 redundant Cargo invocations replaced by one ~5 ms static `jq` check), changing `sh/drift.sh` (covered by `/quest/m1/daily-drift-yank-and-stale-checks.md`), or deleting `.githooks/pre-push` (covered by `/quest/m0/retire-pre-push-hook.md`).
+Non-goals: per-feature sequential `cargo check` / `cargo metadata` loops across empty no-op features (44 redundant Cargo invocations replaced by one ~5 ms static `jq` check), changing `sh/drift.sh`, or deleting `.githooks/pre-push` (covered by `/quest/m0/retire-pre-push-hook.md`).
 
 ## Plan
 
