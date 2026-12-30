@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Check crates.io for upstream features or default-feature changes, breaking
 # upstream series, unknown aws-lc-rs minors, newer adapter releases (including
-# patches), or adapter MSRV bumps.
-# Upstream can fail it with no change here, so it runs weekly from .github/workflows/drift.yml rather
-# than in `just ci`.
+# patches), yanked pins, stale shim features, or adapter MSRV bumps.
+# Upstream can fail it with no change here, so .github/workflows/drift.yml
+# runs it daily, outside `just ci`.
 set -euo pipefail
 
 # The newest aws-lc-rs minor that rind-aws-lc-rs covers. The shim's version,
@@ -12,7 +12,7 @@ set -euo pipefail
 TRACKED_AWS_LC_RS_MINOR=${TRACKED_AWS_LC_RS_MINOR:-1.19}
 # Upstream aws-lc-rs minor already tracked as an open parity issue in
 # kixel-ai/rind (kixel-ai/rind#2870 / quest/m1/bump-rind-aws-lc-rs-1-20.md).
-# Reported as a notice rather than failing weekly CI; newer minors still fail.
+# Reported as a notice in daily CI; newer minors still fail.
 # Set to "" to fail on every untracked minor.
 KNOWN_AWS_LC_RS_MINOR=${KNOWN_AWS_LC_RS_MINOR-1.20}
 
@@ -71,19 +71,32 @@ jq --null-input --raw-output \
 		(features - (shim($name).features | keys))[] as $feature
 		| "\($name) \(.vers) has a feature `\($feature)` that \($name)/Cargo.toml lacks: add it to [features], forwarding it if the adapter supports it";
 
+	def stale_features($name):
+		((shim($name).features | keys) - features)[] as $feature
+		| "\($name)/Cargo.toml declares feature `\($feature)` that \($name) \(.vers) no longer declares";
+
 	def default_drift($name):
 		default_features as $up
 		| ((shim($name).features["default"] // []) | sort) as $ours
 		| select($up != $ours)
 		| "\($name) \(.vers) has default features [\($up | join(", "))], but \($name)/Cargo.toml has [\($ours | join(", "))]";
 
-	def unreviewed($name; $adapter):
+	def pin_version($name; $adapter):
 		(shim($name).dependencies | map(select(.name == $adapter)) | first
-			// error("the \($name) shim does not depend on \($adapter)")) as $dep
-		| ($dep.req | capture("^[\\^~=]?(?<vers>[0-9]+\\.[0-9]+\\.[0-9]+)$").vers
-			// error("cannot read the version of \($adapter) \($dep.req)")) as $pin
+			// error("the \($name) shim does not depend on \($adapter)"))
+		| .req
+		| capture("^[\\^~=]?(?<vers>[0-9]+\\.[0-9]+\\.[0-9]+)$").vers
+			// error("cannot read the version of \($adapter) \(.)");
+
+	def unreviewed($name; $adapter):
+		pin_version($name; $adapter) as $pin
 		| select((.vers | numbers) > ($pin | numbers))
-		| "\($adapter) \(.vers) is out, but \($name)/Cargo.toml pins \($dep.req): review the release and bump the pin";
+		| "\($adapter) \(.vers) is out, but \($name)/Cargo.toml pins \($pin): review the release and bump the pin";
+
+	def yanked_pin($name; $adapter):
+		pin_version($name; $adapter) as $pin
+		| select(any(.[]; .vers == $pin and .yanked))
+		| "\($adapter) \($pin) pinned by \($name)/Cargo.toml is yanked on crates.io";
 
 	def msrv_drift($name; $adapter):
 		select((.rust_version // "") != "")
@@ -97,8 +110,8 @@ jq --null-input --raw-output \
 	| ($ring | latest("ring"; "")) as $ring_any
 	| ($aws | latest("aws-lc-rs"; "1.")) as $aws_cur
 	| ($aws | latest("aws-lc-rs"; "")) as $aws_any
-	| ($rind_ring | latest("rind-ring"; "")) as $rind_ring
-	| ($rind_aws | latest("rind-aws-lc-rs"; "")) as $rind_aws
+	| ($rind_ring | latest("rind-ring"; "")) as $rind_ring_latest
+	| ($rind_aws | latest("rind-aws-lc-rs"; "")) as $rind_aws_latest
 	| [
 		($aws_cur | select((.vers | minor) > $tracked_minor and (.vers | minor) <= $alert_minor)
 			| "aws-lc-rs \(.vers) is out, while the shim tracks \($tracked) (known upstream parity gap up to \($known))")
@@ -110,16 +123,20 @@ jq --null-input --raw-output \
 			| "aws-lc-rs \(.vers) is out (new breaking series beyond 1.x): review compatibility and whether rind-patch should track it"),
 		($ring_cur | unmirrored("ring")),
 		($aws_cur | unmirrored("aws-lc-rs")),
+		($ring_cur | stale_features("ring")),
+		($aws_cur | stale_features("aws-lc-rs")),
 		($ring_cur | default_drift("ring")),
 		($aws_cur | default_drift("aws-lc-rs")),
 		($aws_cur | select((.vers | minor) > $alert_minor)
 			| "aws-lc-rs \(.vers) is out, but the shim tracks \($tracked): once rind-aws-lc-rs covers its API, bump the pin and TRACKED_AWS_LC_RS_MINOR in sh/drift.sh (or set KNOWN_AWS_LC_RS_MINOR while tracked upstream)"),
-		($rind_ring | unreviewed("ring"; "rind-ring")),
-		($rind_aws | unreviewed("aws-lc-rs"; "rind-aws-lc-rs")),
-		($rind_ring | msrv_drift("ring"; "rind-ring")),
-		($rind_aws | msrv_drift("aws-lc-rs"; "rind-aws-lc-rs"))
+		($rind_ring_latest | unreviewed("ring"; "rind-ring")),
+		($rind_aws_latest | unreviewed("aws-lc-rs"; "rind-aws-lc-rs")),
+		($rind_ring | yanked_pin("ring"; "rind-ring")),
+		($rind_aws | yanked_pin("aws-lc-rs"; "rind-aws-lc-rs")),
+		($rind_ring_latest | msrv_drift("ring"; "rind-ring")),
+		($rind_aws_latest | msrv_drift("aws-lc-rs"; "rind-aws-lc-rs"))
 	] as $drift
-	| "Latest: ring \($ring_cur.vers), aws-lc-rs \($aws_cur.vers), rind-ring \($rind_ring.vers), rind-aws-lc-rs \($rind_aws.vers)",
+	| "Latest: ring \($ring_cur.vers), aws-lc-rs \($aws_cur.vers), rind-ring \($rind_ring_latest.vers), rind-aws-lc-rs \($rind_aws_latest.vers)",
 	($notes[] | "note: \(.)"),
 	($drift[] | "drift: \(.)"),
 	if $drift != [] then ("" | halt_error(1)) elif $notes != [] then "No actionable drift" else "No drift" end
