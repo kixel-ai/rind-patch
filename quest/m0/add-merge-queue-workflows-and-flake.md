@@ -35,5 +35,4 @@ Implementation steps:
 ## Related
 
 - [Retire .githooks/pre-push once the kixel.quest merge queue is live](/quest/m0/retire-pre-push-hook.md) - follow-up deletion once [kixel-ai/dotfiles#2038](https://github.com/kixel-ai/dotfiles/issues/2038) activates the ruleset
-- [Add mechanical shim, workspace, feature-forwarding, and target gates to sh/check.sh](/quest/m0/mechanical-shim-and-target-gates.md) - runs inside `Queue / Check` via `just ci`
 - [kixel-ai/dotfiles#2038](https://github.com/kixel-ai/dotfiles/issues/2038) - cross-repo registration in `quest-land.toml` and `public-linux-arm64` runner-group admission

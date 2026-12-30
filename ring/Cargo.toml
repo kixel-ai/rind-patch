@@ -15,18 +15,18 @@ description = "rind-ring under ring's name, for a binary's [patch.crates-io]"
 # `wasm32_unknown_unknown_js` must exist. `alloc` and `std` reach rind-ring,
 # which gates RSA and the errors' `std::error::Error` impls on them as ring
 # does. `wasm32_unknown_unknown_js` enables the browser RNG through rind-ring.
-# The remaining features change nothing.
+# The remaining features forward directly to rind-ring.
 [features]
 default = ["alloc", "dev_urandom_fallback"]
 alloc = ["rind-ring/alloc"]
-dev_urandom_fallback = []
-less-safe-getrandom-custom-or-rdrand = []
-less-safe-getrandom-espidf = []
-slow_tests = []
+dev_urandom_fallback = ["rind-ring/dev_urandom_fallback"]
+less-safe-getrandom-custom-or-rdrand = ["rind-ring/less-safe-getrandom-custom-or-rdrand"]
+less-safe-getrandom-espidf = ["rind-ring/less-safe-getrandom-espidf"]
+slow_tests = ["rind-ring/slow_tests"]
 std = ["alloc", "rind-ring/std"]
-test_logging = []
-unstable-testing-arm-no-hw = []
-unstable-testing-arm-no-neon = []
+test_logging = ["rind-ring/test_logging"]
+unstable-testing-arm-no-hw = ["rind-ring/unstable-testing-arm-no-hw"]
+unstable-testing-arm-no-neon = ["rind-ring/unstable-testing-arm-no-neon"]
 wasm32_unknown_unknown_js = ["rind-ring/wasm32_unknown_unknown_js"]
 
 [dependencies]
