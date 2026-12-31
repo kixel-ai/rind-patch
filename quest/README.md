@@ -12,4 +12,3 @@ Once that final `m0` cleanup lands, keep `rind-patch` in quiet maintenance mode 
 
 Decided 2026-12-29 (Maintainer, `/quest-plan`): dropped `quest/m1/scheduled-ecosystem-swap-matrix.md` (reversing PR #37's scheduled ecosystem matrix bet, aligned with `kixel-ai/rind#3032`) and trimmed `sh/drift.sh` upgrades to daily cron + `yanked_pin` + `stale_features` without an offline synthetic JSONL test harness (re-affirming PR #24).
 
-Decided 2026-12-30 (Maintainer, `/quest-plan`): retire `.github/workflows/build.yml` alongside `.githooks/pre-push` (trimming `alert.yml` to `[Drift]`) now that `Queue / Check` is live on `main`, and fold the `drift.yml` / `sh/check.sh` follow-ups into `quest/m0/retire-pre-push-hook.md` so `main` takes one final `m0` cleanup PR instead of extra churn.

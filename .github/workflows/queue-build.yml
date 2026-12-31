@@ -42,6 +42,5 @@ jobs:
                 quest check
                 exit 0
               fi
-              actionlint .github/workflows/*.yml
               just ci
             '

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Check both shims as `just ci` and .github/workflows/build.yml do: lints, feature
+# Check both shims as `just ci` does: lints, feature
 # edges, no_std and wasm32 targets, then real consumers patched onto each shim and
 # the examples patched onto both.
 #
-# Needs jq, shellcheck, and the x86_64-unknown-none, aarch64-unknown-none,
+# Needs actionlint, jq, shellcheck, and the x86_64-unknown-none, aarch64-unknown-none,
 # wasm32-unknown-unknown, and wasm32-wasip2 Rust targets.
 set -euo pipefail
 
@@ -45,10 +45,8 @@ expect_packages() {
 }
 
 echo "== Repo invariants"
+actionlint .github/workflows/*.yml
 shellcheck sh/*.sh
-if [[ -f .githooks/pre-push ]]; then
-	shellcheck .githooks/pre-push
-fi
 build_script=$(find ring aws-lc-rs -type f -name build.rs -print -quit)
 [[ -z $build_script ]] || fail "shim build script found at $build_script"
 
@@ -62,10 +60,11 @@ jq -e --arg root "$PWD" '
     (package($name)) as $p |
     ([ $p.features | keys[] | select(. != "default" and (. as $f | ($allow | index($f)) | not)) ]
       | all(.[]; . as $f | ($p.features[$f] | index("\($adapter)/\($f)"))))
-    and ([ $p.dependencies[] | select(.kind == null or .kind == "normal") ]
+    and ([ $p.dependencies[] ]
       | length == 1
       and .[0].name == $adapter
-      and .[0].source == "registry+https://github.com/rust-lang/crates.io-index")
+      and .[0].source == "registry+https://github.com/rust-lang/crates.io-index"
+      and .[0].uses_default_features == false)
     and ($p.publish == [])
     and ([ $p.targets[] | select(.kind | index("custom-build")) ] | length == 0);
   (
@@ -80,14 +79,12 @@ while IFS= read -r manifest; do
 	case "$manifest" in
 		Cargo.toml|ring/Cargo.toml|aws-lc-rs/Cargo.toml) continue ;;
 	esac
-	cargo metadata --no-deps --format-version 1 --manifest-path "$manifest" |
-		jq -e --arg manifest "$PWD/$manifest" '
-			[.packages[] | select(.manifest_path == $manifest)] |
-			length == 0 or (.[0].publish == [] and (.[0].name | startswith("rind-patch-")))' >/dev/null 2>/dev/null ||
-		fail "$manifest must publish = false and use a rind-patch-* package name"
-	cargo metadata --no-deps --format-version 1 --manifest-path "$manifest" |
-		jq -e --arg root "$PWD" '.workspace_root != $root' >/dev/null ||
-		fail "$manifest must be outside the root workspace"
+	manifest_metadata=$(cargo metadata --no-deps --format-version 1 --manifest-path "$manifest")
+	jq -e --arg manifest "$PWD/$manifest" --arg root "$PWD" '
+			([.packages[] | select(.manifest_path == $manifest)] |
+				(length == 0 or (.[0].publish == [] and (.[0].name | startswith("rind-patch-")))))
+			and (.workspace_root != $root)' <<<"$manifest_metadata" >/dev/null 2>/dev/null ||
+		fail "$manifest must publish = false, use a rind-patch-* package name, and define its own [workspace]"
 done < <(git ls-files '*Cargo.toml')
 
 echo "== Lints"
@@ -95,8 +92,7 @@ echo "== Lints"
 cargo generate-lockfile
 cargo fmt --all --check
 cargo clippy -p ring --all-features -- --deny warnings
-features=$(cargo metadata --no-deps --format-version 1 |
-	jq -r '.packages[] | select(.name == "aws-lc-rs").features | keys[]')
+features=$(jq -r '.packages[] | select(.name == "aws-lc-rs").features | keys[]' <<<"$metadata")
 # The shim refuses fips, checked below.
 cargo clippy -p aws-lc-rs --features "$(grep -vx fips <<<"$features" | paste -sd, -)" -- --deny warnings
 
@@ -139,7 +135,7 @@ getrandom = { version = "0.4", features = ["wasm_js"] }
 aws-lc-rs = { path = "$PWD/aws-lc-rs" }
 EOF
 	mkdir "$tmp/src"
-	printf 'fn main() {}\n' >"$tmp/src/main.rs"
+	printf 'fn main() { let _ = aws_lc_rs::rand::SystemRandom::new(); }\n' >"$tmp/src/main.rs"
 	metadata=$(cargo metadata --format-version 1 --manifest-path "$tmp/Cargo.toml")
 	expect_packages "aws-lc-rs null" "$metadata" aws-lc-rs aws-lc-sys aws-lc-fips-sys
 	if jq -e '.packages[] | select(.name == "ring")' <<<"$metadata" >/dev/null; then
