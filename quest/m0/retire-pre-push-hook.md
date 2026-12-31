@@ -12,12 +12,8 @@ Decided 2026-12-29 (Maintainer, `/quest-plan`):
 - ✅ Delete `.githooks/pre-push` once the `kixel.quest` merge queue enforces `Queue / Check` on `main`, eliminating duplicated path-filter logic and hook maintenance (rejected: keeping `.githooks/pre-push` alongside an active merge queue).
 
 Implementation steps:
-1. Verify `Queue / Check` is live and required on `main`'s GitHub ruleset.
+1. Confirm `Queue / Check` is still required on `main`: the [`Quest land` ruleset](https://github.com/kixel-ai/rind-patch/rules/30955258) has enforced it since 2026-12-30.
 2. Delete `.githooks/pre-push`.
 3. Update `AGENTS.md` to state that `Queue / Check` gates `main` pre-merge through `kixel.quest`'s merge queue (removing the `.githooks/pre-push` sentence).
 4. Update `.github/workflows/build.yml`'s header comment (lines 6–7) to remove the `.githooks/pre-push` mention, and remove any `.githooks/pre-push` target from `sh/check.sh`'s `shellcheck` invocation if present.
 5. Validation: run `just ci`, `actionlint .github/workflows/*.yml`, and `quest check`, and verify `rg -n 'pre-push'` leaves no stale references in active docs or scripts.
-
-## Waiting
-
-- kixel-ai/dotfiles: [kixel-ai/dotfiles#2038](https://github.com/kixel-ai/dotfiles/issues/2038) (register `kixel-ai/rind-patch` in `quest-land.toml`, admit `rind-patch/.github/workflows/queue-build.yml@refs/heads/main` on `public-linux-arm64`, and run `repo-settings apply`) — wait until `gh api repos/kixel-ai/rind-patch/rules/branches/main --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context'` reports `Queue / Check` on `main` and a candidate push to `quest-queue/main/candidate` succeeds.
