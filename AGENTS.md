@@ -8,7 +8,7 @@
 
 ## Verification & Blast Radius
 
-- **`main` is live for downstream consumers and `kixel-ai/rind`'s `sh/patch.sh`** (which pulls `main` unpinned to test against local adapters). Prefer mechanical checks in `sh/check.sh` over prose rules.
+- **`main` is live for downstream consumers and `kixel-ai/rind`'s `sh/patch.sh`** (which pulls `main` unpinned to test against local adapters). Keep invariants enforced in `sh/check.sh`.
 - **Checks:** `Queue / Check` (`.github/workflows/queue.yml` -> `.github/workflows/queue-build.yml` via `kixel.quest`'s merge queue) gates `main` pre-merge. Run `just ci` locally (`sh/check.sh`, whose header lists required tools/targets) before pushing code.
 - **Toolchain:** When bumping MSRV, update `flake.lock` alongside the Rust toolchain if the pinned Nix version falls behind.
 - **Drift:** `just drift` (`sh/drift.sh`, `.github/workflows/drift.yml`) compares the shims against crates.io for upstream feature, default-feature, series, adapter-release, MSRV, yanked-pin, and stale-feature drift.
